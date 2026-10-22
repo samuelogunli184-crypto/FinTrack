@@ -1,0 +1,6 @@
+.admin-brand .fintrack-logo-horizontal { width: 174px; }
+.admin-brand-label { align-self: flex-end; margin: 0 0 1px -5px; }
+.admin-brand-label small { display: block; margin: 0; }
+.admin-login-logo { display: flex; }
+.admin-login-card > .admin-eyebrow { margin-top: 0; text-align: center; }
+:root[data-theme="light"] .admin-brand-label small { color: var(--accent-primary); }

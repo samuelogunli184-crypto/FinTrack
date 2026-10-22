@@ -1,0 +1,116 @@
+.logout-confirm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(7, 6, 13, 0.66);
+  backdrop-filter: blur(5px);
+  animation: logout-overlay-in 160ms ease-out;
+}
+
+.logout-confirm-dialog {
+  width: min(100%, 410px);
+  padding: 27px;
+  border: 1px solid var(--border-color);
+  border-radius: 18px;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.32);
+  animation: logout-dialog-in 200ms ease-out;
+}
+
+.logout-confirm-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  margin-bottom: 18px;
+  border: 1px solid rgba(255, 113, 128, 0.2);
+  border-radius: 13px;
+  background: rgba(255, 113, 128, 0.1);
+  color: #ff8491;
+}
+
+.logout-confirm-dialog h2 {
+  margin: 0;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 20px;
+  letter-spacing: -0.3px;
+}
+
+.logout-confirm-dialog p {
+  margin: 9px 0 24px;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.logout-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.logout-confirm-actions button {
+  min-height: 40px;
+  padding: 0 15px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+.logout-cancel-button {
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+}
+
+.logout-cancel-button:hover {
+  border-color: var(--accent-primary);
+  background: var(--surface-hover);
+}
+
+.logout-confirm-button {
+  border-color: #bd485b !important;
+  background: #a9364b;
+  color: #ffffff;
+}
+
+.logout-confirm-button:hover {
+  background: #bd4055;
+  transform: translateY(-1px);
+}
+
+.logout-confirm-actions button:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 3px;
+}
+
+@keyframes logout-overlay-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes logout-dialog-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (max-width: 500px) {
+  .logout-confirm-dialog {
+    padding: 22px;
+  }
+
+  .logout-confirm-actions {
+    flex-direction: column-reverse;
+  }
+
+  .logout-confirm-actions button {
+    width: 100%;
+  }
+}

@@ -1,0 +1,524 @@
+:root {
+  color-scheme: dark;
+  --bg-primary: #07080a;
+  --bg-secondary: #0b0c0f;
+  --bg-card: #101115;
+  --text-primary: #f5f5f5;
+  --text-secondary: #c5c5ce;
+  --text-muted: #858690;
+  --border-color: #24252c;
+  --surface-hover: #17181e;
+  --surface-active: rgba(124, 108, 255, .14);
+  --accent-primary: #7c6cff;
+  --accent-hover: #9387ff;
+  --input-bg: #0b0c0f;
+  --shadow-color: rgba(0, 0, 0, .3);
+  --chart-grid: #292a31;
+  --chart-text: #858690;
+  --tooltip-bg: #15161c;
+  --tooltip-text: #f5f5f5;
+  --chart-segment-1: #7c6cff;
+  --chart-segment-2: #a69aff;
+  --chart-segment-3: #6155cc;
+  --chart-segment-4: #c0b7ff;
+  --chart-segment-5: #393a43;
+  --ft-bg: var(--bg-primary);
+  --ft-surface: var(--bg-secondary);
+  --ft-card: var(--bg-card);
+  --ft-card-raised: var(--surface-hover);
+  --ft-text: var(--text-primary);
+  --ft-muted: var(--text-muted);
+  --ft-border: var(--border-color);
+  --ft-accent: var(--accent-primary);
+  --ft-accent-soft: var(--surface-active);
+  --bg: var(--bg-primary);
+  --surface: var(--bg-secondary);
+  --card: var(--bg-card);
+  --card-light: var(--surface-hover);
+  --border: var(--border-color);
+  --border-light: var(--border-color);
+  --text: var(--text-primary);
+  --text-soft: var(--text-secondary);
+  --primary: var(--accent-primary);
+  --primary-hover: var(--accent-hover);
+  --primary-soft: var(--surface-active);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg-primary: #f6f5fa;
+  --bg-secondary: #ffffff;
+  --bg-card: #ffffff;
+  --text-primary: #191622;
+  --text-secondary: #4d4859;
+  --text-muted: #6f6a7d;
+  --border-color: #e5e1ed;
+  --surface-hover: #f0edf8;
+  --surface-active: #eee9ff;
+  --accent-primary: #6d5ae6;
+  --accent-hover: #5846d4;
+  --input-bg: #ffffff;
+  --shadow-color: rgba(38, 30, 65, .07);
+  --chart-grid: #e4e0eb;
+  --chart-text: #6f6a7d;
+  --tooltip-bg: #ffffff;
+  --tooltip-text: #191622;
+  --chart-segment-1: #6d5ae6;
+  --chart-segment-2: #8c7cf0;
+  --chart-segment-3: #5440c2;
+  --chart-segment-4: #b9a9ff;
+  --chart-segment-5: #817b94;
+  --status-positive: #167447;
+  --status-positive-bg: #e6f6ed;
+  --status-positive-border: #b5e8cb;
+  --status-negative: #b4233d;
+  --status-negative-bg: #fce9ed;
+  --status-negative-border: #f2c4ce;
+  --status-warning: #8a5b00;
+  --status-warning-bg: #fff4d6;
+  --status-neutral: #6f6a7d;
+  --status-neutral-bg: #f0edf8;
+  --bg: var(--bg-primary);
+  --surface: var(--bg-secondary);
+  --card: var(--bg-card);
+  --card-light: var(--surface-hover);
+  --border: var(--border-color);
+  --border-light: var(--border-color);
+  --text: var(--text-primary);
+  --text-soft: var(--text-secondary);
+  --primary: var(--accent-primary);
+  --primary-hover: var(--accent-hover);
+  --primary-soft: var(--surface-active);
+}
+
+html, body, #root { min-height: 100%; }
+html { background: var(--bg-primary); }
+body { background: var(--bg-primary); color: var(--text-primary); }
+
+/* Compact icon trigger and anchored preference menu. */
+.theme-picker { position: relative; display: inline-flex; flex: 0 0 auto; z-index: 30; }
+.theme-toggle {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease, color .18s ease;
+}
+.theme-toggle:hover { border-color: var(--border-color); background: var(--surface-hover); color: var(--accent-primary); }
+.theme-toggle:focus-visible, .theme-option:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
+.theme-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 1000;
+  width: 156px;
+  display: grid;
+  gap: 4px;
+  padding: 7px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--bg-card);
+  box-shadow: 0 12px 34px var(--shadow-color);
+}
+.theme-option {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 10px;
+  margin: 1px 0;
+  padding: 10px 11px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary);
+  text-align: left;
+  font: 500 12px "DM Sans", "Segoe UI", sans-serif;
+  cursor: pointer;
+}
+.theme-option:hover { background: var(--surface-hover); color: var(--text-primary); }
+.theme-option[aria-checked="true"] { background: var(--surface-active); color: var(--accent-primary); }
+.theme-option-check { margin-left: auto; }
+
+/* Keep dark defaults as authored; normalize legacy light-mode components here. */
+:root[data-theme="light"] body,
+:root[data-theme="light"] .app-layout,
+:root[data-theme="light"] .app-main,
+:root[data-theme="light"] .page-content,
+:root[data-theme="light"] .dashboard,
+:root[data-theme="light"] .transactions-page,
+:root[data-theme="light"] .accounts-page,
+:root[data-theme="light"] .insights-page,
+:root[data-theme="light"] .settings-page,
+:root[data-theme="light"] .admin-shell,
+:root[data-theme="light"] .admin-main,
+:root[data-theme="light"] .fintrack-landing,
+:root[data-theme="light"] .auth-page { background-color: var(--bg-primary) !important; color: var(--text-primary) !important; }
+
+:root[data-theme="light"] .navbar,
+:root[data-theme="light"] .sidebar,
+:root[data-theme="light"] .admin-sidebar,
+:root[data-theme="light"] .admin-top,
+:root[data-theme="light"] .landing-navbar { background-color: var(--bg-secondary) !important; border-color: var(--border-color) !important; }
+
+:root[data-theme="light"] :is(.summary-card,.dashboard-panel,.transaction-summary-card,.transactions-table-wrap,.transaction-modal,.transaction-details-modal,.delete-confirmation-modal,.accounts-balance-card,.accounts-stat-card,.accounts-panel,.account-card,.add-account-card,.ai-insights-panel,.ai-insight-card,.financial-goal-card,.insights-tip-card,.settings-card,.settings-panel,.auth-card,.admin-card,.admin-metric,.admin-settings-card,.admin-login-card,.admin-profile-modal,.admin-confirm-modal,.profile-modal,.settings-section,.settings-content,.health-score,.health-metrics,.goal-progress,.financial-health) {
+  background-color: var(--bg-card) !important;
+  border-color: var(--border-color) !important;
+  box-shadow: 0 8px 28px var(--shadow-color);
+  color: var(--text-primary);
+}
+
+:root[data-theme="light"] :is(.navbar-search,.notification-button,.dashboard-date,.panel-filter,.cashflow-control select,.cashflow-date-input,.admin-search,.admin-heading select,.admin-toolbar select,.admin-table-wrap,.admin-profile-menu,.admin-delete-identity,.admin-login-card input,.admin-settings-form input,.settings-menu-item,.auth-input-group input,.auth-input-group select,.transactions-page input,.transactions-page select,.accounts-page input,.accounts-page select,.form-field input,.form-field select,.form-field textarea,.settings-page input,.settings-page select,.settings-page textarea) {
+  color: var(--text-primary) !important;
+  background-color: var(--input-bg) !important;
+  border-color: var(--border-color) !important;
+}
+
+:root[data-theme="light"] :is(.dashboard-header h1,.transactions-header h1,.accounts-header h1,.insights-title-row h1,.admin-heading h1,.admin-card h2,.admin-settings-title h2,.auth-heading h1,.summary-card h2,.panel-header h2,.admin-table-wrap td,.admin-table-wrap td strong,.admin-profile-details strong,.admin-login-card h1,.settings-page h1,.settings-page h2,.accounts-page h2,.transactions-page h2,.insights-page h2,.user-name,.user-account,.account-card strong,.profile-modal h2,.profile-modal h3,.settings-label,.form-field label,.category-item strong,.category-amount,.cashflow-stat strong,.circle-inner strong,.admin-profile-modal h2) { color: var(--text-primary) !important; }
+:root[data-theme="light"] :is(.dashboard-subtitle,.transactions-subtitle,.page-subtitle,.admin-heading>div>p:last-child,.admin-card-heading p,.admin-settings-title p,.admin-muted,.admin-metric small,.summary-title,.panel-label,.dashboard-label,.transactions-eyebrow,.settings-page p,.accounts-page p,.insights-page p,.chart-y-axis,.bar-group>span,.category-item small,.circle-inner span,.cashflow-stat small,.profile-modal p,.profile-modal small,.auth-muted,.settings-description) { color: var(--text-muted) !important; }
+
+:root[data-theme="light"] .admin-sidebar nav a { color: var(--text-secondary); }
+:root[data-theme="light"] .admin-sidebar nav a:hover,
+:root[data-theme="light"] .admin-sidebar nav a.selected,
+:root[data-theme="light"] .nav-link.active { background: var(--accent-primary) !important; color: #fff !important; }
+:root[data-theme="light"] .nav-link { color: var(--text-secondary); }
+:root[data-theme="light"] .nav-link:hover { background: var(--surface-active) !important; color: var(--accent-primary) !important; }
+:root[data-theme="light"] .nav-link.active:hover { background: var(--accent-primary) !important; color: #fff !important; }
+:root[data-theme="light"] .nav-link.active svg { color: #fff !important; }
+:root[data-theme="light"] .navbar-user:hover,
+:root[data-theme="light"] .account-card:hover,
+:root[data-theme="light"] .summary-card:hover { background-color: var(--surface-hover) !important; color: var(--text-primary); }
+:root[data-theme="light"] .summary-icon,
+:root[data-theme="light"] .accounts-balance-icon,
+:root[data-theme="light"] .add-account-icon,
+:root[data-theme="light"] .account-options,
+:root[data-theme="light"] .notification-button { background-color: var(--surface-hover) !important; border-color: var(--border-color) !important; color: var(--accent-primary) !important; }
+:root[data-theme="light"] .chart-lines span { height: 1px; background: var(--chart-grid) !important; }
+:root[data-theme="light"] .chart-y-axis,
+:root[data-theme="light"] .bar-group>span { color: var(--chart-text) !important; }
+:root[data-theme="light"] .expense-bar { background: var(--status-negative); }
+:root[data-theme="light"] .circle-inner { background: var(--bg-card) !important; }
+:root[data-theme="light"] .cashflow-panel,
+:root[data-theme="light"] .spending-panel { color: var(--text-primary); }
+:root[data-theme="light"] .admin-table-wrap th,
+:root[data-theme="light"] .admin-table-wrap td { border-color: var(--border-color) !important; }
+:root[data-theme="light"] .admin-table-wrap th { color: var(--text-muted) !important; }
+:root[data-theme="light"] .admin-table-wrap tbody tr:hover { background: var(--surface-hover); }
+:root[data-theme="light"] .transaction-modal-overlay,
+:root[data-theme="light"] .delete-modal-backdrop,
+:root[data-theme="light"] .admin-modal-backdrop,
+:root[data-theme="light"] .admin-profile-overlay,
+:root[data-theme="light"] .profile-overlay { background: rgba(30, 29, 48, .35) !important; }
+:root[data-theme="light"] :is(.transaction-modal,.transaction-details-modal,.delete-confirmation-modal,.admin-confirm-modal,.admin-profile-modal,.profile-modal) { background: var(--bg-card) !important; color: var(--text-primary) !important; border-color: var(--border-color) !important; }
+:root[data-theme="light"] :is(.profile-modal button,.admin-profile-modal button,.profile-modal a,.admin-profile-modal a) { color: var(--text-primary); }
+:root[data-theme="light"] .auth-container { background: var(--bg-card) !important; border-color: var(--border-color) !important; box-shadow: 0 20px 60px var(--shadow-color); }
+:root[data-theme="light"] .auth-brand-section { background: linear-gradient(145deg, var(--surface-active), #fff 70%) !important; }
+:root[data-theme="light"] .brand-content h1,
+:root[data-theme="light"] .brand-stats strong,
+:root[data-theme="light"] .auth-heading h2 { color: var(--text-primary); }
+:root[data-theme="light"] .brand-content h1 span,
+:root[data-theme="light"] .settings-menu-item.active,
+:root[data-theme="light"] .settings-menu-item.active svg { color: var(--accent-primary); }
+:root[data-theme="light"] .brand-content p,
+:root[data-theme="light"] .brand-eyebrow,
+:root[data-theme="light"] .brand-stats span,
+:root[data-theme="light"] .settings-section-header p { color: var(--text-muted); }
+:root[data-theme="light"] .settings-menu-item:hover { background: var(--surface-hover); color: var(--text-primary); }
+:root[data-theme="light"] .settings-menu-item.active { background: var(--surface-active); }
+:root[data-theme="light"] .settings-option-icon,
+:root[data-theme="light"] .profile-area { background: var(--surface-active) !important; color: var(--accent-primary) !important; }
+:root[data-theme="light"] .profile-identity h3 { color: var(--text-primary); }
+:root[data-theme="light"] .profile-identity p,
+:root[data-theme="light"] .account-created,
+:root[data-theme="light"] .settings-field label { color: var(--text-secondary); }
+:root[data-theme="light"] .settings-field input { color: var(--text-primary) !important; background: var(--input-bg) !important; border-color: var(--border-color) !important; }
+:root[data-theme="light"] .settings-section,
+:root[data-theme="light"] .delete-modal,
+:root[data-theme="light"] .auth-success-popup { background: var(--bg-card) !important; color: var(--text-primary) !important; border-color: var(--border-color) !important; }
+:root[data-theme="light"] .google-btn { background: var(--bg-card); color: var(--text-primary); border-color: var(--border-color); }
+:root[data-theme="light"] .google-btn:hover { background: var(--surface-hover); }
+:root[data-theme="light"] .input-wrapper input { background: var(--input-bg) !important; color: var(--text-primary) !important; border-color: var(--border-color); }
+:root[data-theme="light"] .input-wrapper input::placeholder { color: var(--text-muted); }
+:root[data-theme="light"] .input-icon,
+:root[data-theme="light"] .divider span { color: var(--text-muted); }
+:root[data-theme="light"] .auth-success-popup p { color: var(--text-muted); }
+:root[data-theme="light"] :is(.transactions-refresh-btn:hover:not(:disabled),.transaction-more-btn:hover,.modal-close-btn:hover:not(:disabled),.modal-cancel-btn:hover:not(:disabled)) { background: var(--surface-hover) !important; color: var(--text-primary); border-color: var(--border-color); }
+:root[data-theme="light"] .dashboard-date:hover { color: var(--accent-primary) !important; background: var(--surface-hover); }
+:root[data-theme="light"] .transactions-table tbody tr:hover { background: var(--surface-hover); }
+:root[data-theme="light"] .transaction-name-button:hover .transaction-name,
+:root[data-theme="light"] .transaction-edit-btn:hover,
+:root[data-theme="light"] .transaction-details-done:hover { color: var(--accent-primary); }
+:root[data-theme="light"] .clear-search-btn:hover { color: var(--accent-primary); }
+:root[data-theme="light"] .cancel-delete:hover { background: var(--surface-hover); color: var(--text-primary); }
+:root[data-theme="light"] .admin-profile-menu { background: var(--bg-card) !important; border-color: var(--border-color); }
+:root[data-theme="light"] .admin-profile-menu>a:hover,
+:root[data-theme="light"] .admin-profile-menu>button:hover { background: var(--surface-hover); color: var(--accent-primary); }
+:root[data-theme="light"] input::placeholder,
+:root[data-theme="light"] textarea::placeholder { color: var(--text-muted); opacity: 1; }
+:root[data-theme="light"] :is(.accounts-page .page-label,.insights-page .page-label,.insights-card-eyebrow) { color: var(--accent-hover) !important; }
+:root[data-theme="light"] .admin-alert-banner { border-color: var(--status-negative-border); background: var(--status-negative-bg); color: var(--status-negative); }
+:root[data-theme="light"] .admin-alert-banner a { color: var(--status-negative); }
+:root[data-theme="light"] .ask-fintrack-form input:disabled { border-color: var(--border-color); background: var(--surface-hover); color: var(--text-muted); opacity: 1; }
+:root[data-theme="light"] .ask-fintrack-form button:disabled { border: 1px solid var(--border-color); background: var(--surface-hover); color: var(--text-muted); opacity: 1; }
+:root[data-theme="light"] .dashboard :is(.more-button,.category-info small,.account-details span,.account-arrow,.security-note,.premium-note,.transaction-heading) { color: var(--text-muted); }
+:root[data-theme="light"] .dashboard :is(.category-amount,.account-balance) { color: var(--text-secondary); }
+:root[data-theme="light"] .dashboard .transactions-refresh-btn:disabled { color: var(--text-muted); }
+:root[data-theme="light"] :is(button,a,input,select,textarea):focus-visible { outline-color: var(--accent-primary); }
+:root[data-theme="light"] .admin-profile-trigger:hover { background: var(--surface-hover); }
+:root[data-theme="light"] .fintrack-landing :is(.hero,.hero-visual,.dashboard-preview,.preview-card,.feature-card,.testimonial-card,.pricing-card,.faq-item,.footer,.cta-section,.stat-card,.mini-card,.chart-card,.mock-dashboard,.how-card,.benefit-card) { background-color: var(--bg-card); border-color: var(--border-color); color: var(--text-primary); }
+:root[data-theme="light"] .fintrack-landing :is(.hero-description,.section-description,.feature-card p,.testimonial-card p,.pricing-card p,.faq-answer,.footer p,.muted,.text-muted) { color: var(--text-muted); }
+:root[data-theme="light"] .fintrack-landing .hero-trust,
+:root[data-theme="light"] .fintrack-landing .hero-trust strong,
+:root[data-theme="light"] .fintrack-landing .hero-trust small { background: transparent; }
+:root[data-theme="light"] .fintrack-landing .avatar-stack span {
+  background: #e9e9ef;
+  border-color: var(--bg-primary);
+  color: var(--text-secondary);
+}
+:root[data-theme="light"] .fintrack-landing .hero-trust strong { color: var(--accent-primary); }
+:root[data-theme="light"] .fintrack-landing .hero-trust small { color: var(--text-secondary); }
+:root[data-theme="light"] .fintrack-landing a:hover { color: var(--accent-hover); }
+:root[data-theme="light"] .fintrack-landing .primary-button:hover,
+:root[data-theme="light"] .fintrack-landing button.primary:hover { background-color: var(--accent-hover); color: #fff; }
+:root[data-theme="light"] .fintrack-landing :is(.hero-visual,.dashboard-preview,.preview-card,.feature-card,.testimonial-card,.pricing-card,.faq-item,.footer,.cta-section,.stat-card,.mini-card,.chart-card,.mock-dashboard,.how-card,.benefit-card) { box-shadow: 0 2px 10px rgba(38, 37, 71, .055); }
+:root[data-theme="light"] .fintrack-landing :is(.phone-frame,.business-dashboard,.bank-card,.ai-terminal,.dashboard-window) { box-shadow: 0 8px 22px rgba(38, 37, 71, .11); }
+:root[data-theme="light"] .fintrack-landing :is(.mobile-balance-card,.mobile-bottom-nav) { box-shadow: 0 3px 10px rgba(38, 37, 71, .08); }
+:root[data-theme="light"] .fintrack-landing .primary-button { box-shadow: 0 3px 10px rgba(105, 88, 232, .12); }
+
+/* Theme-aware component colors for legacy styles that still contain dark-mode values. */
+:root[data-theme="light"] :is(.summary-card,.dashboard-panel,.transaction-summary-card,.transactions-table-section,.accounts-balance-card,.accounts-stat-card,.accounts-panel,.account-card,.ai-insights-panel,.ai-insight-card,.financial-goal-card,.insights-tip-card,.settings-section,.auth-container,.admin-card,.admin-metric,.delete-modal,.profile-modal) {
+  box-shadow: 0 5px 20px var(--shadow-color);
+}
+
+:root[data-theme="light"] .summary-card.balance,
+:root[data-theme="light"] .summary-card.balance:hover {
+  border-color: rgba(109, 90, 230, .27);
+  background-image:
+    radial-gradient(ellipse at 100% 0%, rgba(109, 90, 230, .12), transparent 50%),
+    linear-gradient(135deg, #f0edf8 0%, #ffffff 68%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8), 0 5px 20px var(--shadow-color);
+}
+:root[data-theme="light"] .summary-card.balance .summary-title { color: var(--accent-hover) !important; }
+:root[data-theme="light"] .summary-card.balance .summary-icon { border-color: rgba(109, 90, 230, .18); background: var(--surface-active) !important; color: var(--accent-hover) !important; }
+:root[data-theme="light"] .summary-change.positive .summary-change-value { border-color: var(--status-positive-border); background: var(--status-positive-bg); color: var(--status-positive); }
+:root[data-theme="light"] .summary-change.negative .summary-change-value { border-color: var(--status-negative-border); background: var(--status-negative-bg); color: var(--status-negative); }
+:root[data-theme="light"] .summary-change.neutral .summary-change-value,
+:root[data-theme="light"] .summary-change-message { border-color: var(--border-color); background: var(--status-neutral-bg); color: var(--status-neutral); }
+
+:root[data-theme="light"] .cashflow-stat > svg,
+:root[data-theme="light"] .income-dot,
+:root[data-theme="light"] .income-summary-icon,
+:root[data-theme="light"] .income-transaction-icon,
+:root[data-theme="light"] .transaction-icon.income,
+:root[data-theme="light"] .income-amount,
+:root[data-theme="light"] .transaction-amount.income,
+:root[data-theme="light"] .positive-transaction-total,
+:root[data-theme="light"] .balance-change svg,
+:root[data-theme="light"] .balance-change span,
+:root[data-theme="light"] .account-status,
+:root[data-theme="light"] .health-metrics .positive,
+:root[data-theme="light"] .ai-insight-card.success .ai-insight-icon,
+:root[data-theme="light"] .insight-item.success .insight-icon,
+:root[data-theme="light"] .settings-notice.success {
+  color: var(--status-positive);
+}
+:root[data-theme="light"] .income-dot,
+:root[data-theme="light"] .income-bar { background: var(--status-positive); }
+:root[data-theme="light"] .expense-dot,
+:root[data-theme="light"] .expense-summary-icon,
+:root[data-theme="light"] .expense-transaction-icon,
+:root[data-theme="light"] .transaction-icon.expense,
+:root[data-theme="light"] .expense-amount,
+:root[data-theme="light"] .transaction-amount.expense,
+:root[data-theme="light"] .negative-transaction-total,
+:root[data-theme="light"] .ai-insight-card.warning .ai-insight-icon,
+:root[data-theme="light"] .insight-item.warning .insight-icon {
+  color: var(--status-negative);
+}
+:root[data-theme="light"] .expense-dot,
+:root[data-theme="light"] .expense-bar { background: var(--status-negative); }
+:root[data-theme="light"] .expense-stat > svg { color: var(--status-negative); }
+:root[data-theme="light"] .income-stat > svg { color: var(--status-positive); }
+:root[data-theme="light"] .cashflow-control select,
+:root[data-theme="light"] .cashflow-date-input { background: var(--bg-card); color: var(--text-primary); color-scheme: light; }
+:root[data-theme="light"] .cashflow-range-caption { color: var(--text-muted); }
+:root[data-theme="light"] .chart-empty-state { background: var(--bg-card); color: var(--text-muted); }
+:root[data-theme="light"] :is(.income-summary-icon,.income-transaction-icon,.transaction-icon.income) { background: var(--status-positive-bg); }
+:root[data-theme="light"] :is(.expense-summary-icon,.expense-transaction-icon,.transaction-icon.expense) { background: var(--status-negative-bg); }
+
+:root[data-theme="light"] .chart-y-axis,
+:root[data-theme="light"] .bar-group > span,
+:root[data-theme="light"] .category-item small,
+:root[data-theme="light"] .account-details span,
+:root[data-theme="light"] .account-card-info small,
+:root[data-theme="light"] .account-card-balance span,
+:root[data-theme="light"] .account-arrow,
+:root[data-theme="light"] .analysis-status,
+:root[data-theme="light"] .settings-loading { color: var(--text-muted); }
+:root[data-theme="light"] .spending-circle {
+  background: conic-gradient(
+    var(--chart-segment-1) 0deg 133deg,
+    var(--chart-segment-3) 133deg 205deg,
+    #7464d6 205deg 266deg,
+    #a99de8 266deg 316deg,
+    #e7e3ee 316deg 360deg
+  );
+}
+:root[data-theme="light"] .category-dot.food { background: var(--chart-segment-1); }
+:root[data-theme="light"] .category-dot.transport { background: var(--chart-segment-3); }
+:root[data-theme="light"] .category-dot.shopping { background: #7464d6; }
+:root[data-theme="light"] .category-dot.bills { background: #a99de8; }
+:root[data-theme="light"] .category-dot.others { background: #817b94; }
+:root[data-theme="light"] .health-score-circle { background: conic-gradient(var(--accent-primary) 0deg 280deg, #e7e3ee 280deg 360deg); }
+
+:root[data-theme="light"] .transactions-table thead { background: #f8f7fb; }
+:root[data-theme="light"] .transactions-table tbody tr:hover { background: var(--surface-hover); }
+:root[data-theme="light"] .transaction-name,
+:root[data-theme="light"] .transaction-name strong { color: var(--text-primary); }
+:root[data-theme="light"] .transaction-category,
+:root[data-theme="light"] .transaction-date,
+:root[data-theme="light"] .transaction-description { color: var(--text-muted); }
+:root[data-theme="light"] .manual-source-badge { border-color: #ddd6ff; background: #f2efff; color: var(--accent-hover); }
+:root[data-theme="light"] .bank-source-badge { border-color: var(--status-positive-border); background: var(--status-positive-bg); color: var(--status-positive); }
+:root[data-theme="light"] .transactions-empty-state h3 { color: var(--text-primary); }
+:root[data-theme="light"] .transactions-empty-icon { border-color: #ddd6ff; background: #f2efff; color: var(--accent-hover); }
+:root[data-theme="light"] .transactions-search,
+:root[data-theme="light"] .transactions-filter,
+:root[data-theme="light"] .transactions-refresh-btn { border-color: var(--border-color); background: var(--bg-secondary); color: var(--text-secondary); }
+:root[data-theme="light"] .transactions-filter select { color: var(--text-primary); color-scheme: light; }
+:root[data-theme="light"] .transactions-filter select option { background: var(--bg-card); color: var(--text-primary); }
+:root[data-theme="light"] .transactions-search:focus-within,
+:root[data-theme="light"] .transactions-filter:focus-within { border-color: var(--accent-primary); }
+:root[data-theme="light"] .clear-search-btn:hover,
+:root[data-theme="light"] .transaction-more-btn:hover { color: var(--accent-primary); }
+:root[data-theme="light"] .transaction-modal,
+:root[data-theme="light"] .transaction-details-modal,
+:root[data-theme="light"] .delete-confirmation-modal { background: var(--bg-card); }
+:root[data-theme="light"] :is(.transaction-modal-header,.transaction-details-divider,.transaction-detail-row) { border-color: var(--border-color); }
+:root[data-theme="light"] .transaction-modal-header { border-bottom-color: var(--border-color); }
+:root[data-theme="light"] .transaction-type-picker { border-color: var(--border-color); background: var(--surface-hover); }
+:root[data-theme="light"] .type-option.active { border-color: var(--status-negative-border); background: var(--status-negative-bg); color: var(--status-negative); }
+:root[data-theme="light"] .type-option.active:has(svg.lucide-arrow-down-left) { border-color: var(--status-positive-border); background: var(--status-positive-bg); color: var(--status-positive); }
+:root[data-theme="light"] .form-field > label { color: var(--text-secondary); }
+:root[data-theme="light"] .form-field > input,
+:root[data-theme="light"] .form-field > select,
+:root[data-theme="light"] .amount-input-wrap,
+:root[data-theme="light"] .date-input-wrap { border-color: var(--border-color); background: var(--input-bg); }
+:root[data-theme="light"] .form-field > input::placeholder,
+:root[data-theme="light"] .amount-input-wrap input::placeholder { color: #777183; }
+:root[data-theme="light"] .form-field > select,
+:root[data-theme="light"] .form-field > input[type="date"],
+:root[data-theme="light"] .date-input-wrap input { color-scheme: light; }
+:root[data-theme="light"] .amount-input-wrap input { color: var(--text-primary); }
+:root[data-theme="light"] .modal-cancel-btn,
+:root[data-theme="light"] .transaction-details-status .transaction-category { border-color: var(--border-color); background: var(--surface-hover); color: var(--text-secondary); }
+:root[data-theme="light"] .modal-cancel-btn:hover:not(:disabled),
+:root[data-theme="light"] .modal-close-btn:hover:not(:disabled) { background: var(--surface-hover); color: var(--text-primary); }
+:root[data-theme="light"] .form-error-message { border-color: var(--status-negative-border); background: var(--status-negative-bg); color: var(--status-negative); }
+:root[data-theme="light"] .transaction-edit-btn { border-color: #ddd6ff; background: #f2efff; color: var(--accent-hover); }
+:root[data-theme="light"] .transaction-delete-btn { border-color: var(--status-negative-border); background: var(--status-negative-bg); color: var(--status-negative); }
+:root[data-theme="light"] .transaction-details-done { border-color: #ddd6ff; background: #f2efff; color: var(--accent-hover); }
+:root[data-theme="light"] .transaction-detail-row span,
+:root[data-theme="light"] .transaction-detail-row strong,
+:root[data-theme="light"] .delete-confirmation-content > p:not(.delete-confirmation-note),
+:root[data-theme="light"] .delete-confirmation-note { color: var(--text-secondary); }
+
+:root[data-theme="light"] .account-card:hover { border-color: #c9c0f4; }
+:root[data-theme="light"] .account-bank-logo.green { background: var(--status-positive-bg); color: var(--status-positive); }
+:root[data-theme="light"] .account-bank-logo.red { background: var(--status-negative-bg); color: var(--status-negative); }
+:root[data-theme="light"] .account-bank-logo.orange { background: var(--status-warning-bg); color: var(--status-warning); }
+:root[data-theme="light"] .add-account-card { border-color: #c9c0f4; }
+:root[data-theme="light"] .accounts-security { background: #f8f7fb; }
+
+:root[data-theme="light"] .insights-ai-badge,
+:root[data-theme="light"] .ai-badge { border-color: #ddd6ff; background: #f2efff; color: var(--accent-hover); }
+:root[data-theme="light"] .insights-ai-badge svg,
+:root[data-theme="light"] .insights-heading { color: var(--accent-hover); }
+:root[data-theme="light"] .ai-insight-card.warning .ai-insight-icon { background: var(--status-negative-bg); color: var(--status-negative); }
+:root[data-theme="light"] .ai-insight-card.success .ai-insight-icon { background: var(--status-positive-bg); color: var(--status-positive); }
+
+:root[data-theme="light"] .settings-option-icon { border-color: #ddd6ff; background: #f2efff !important; color: #5846d4 !important; }
+:root[data-theme="light"] .settings-option-text strong { color: var(--text-primary); }
+:root[data-theme="light"] .settings-option-text span,
+:root[data-theme="light"] .settings-footnote,
+:root[data-theme="light"] .delete-account span { color: var(--text-muted); }
+:root[data-theme="light"] .settings-notice { border-color: var(--border-color); background: var(--surface-hover); }
+:root[data-theme="light"] .settings-notice.success { border-color: var(--status-positive-border); background: var(--status-positive-bg); }
+:root[data-theme="light"] .settings-notice.error,
+:root[data-theme="light"] .danger-zone { border-color: var(--status-negative-border); }
+:root[data-theme="light"] .settings-notice.error,
+:root[data-theme="light"] .danger-zone .settings-section-header h2,
+:root[data-theme="light"] .delete-account { color: var(--status-negative); }
+:root[data-theme="light"] .delete-account { border-color: var(--status-negative-border); background: var(--status-negative-bg); }
+:root[data-theme="light"] .delete-account:hover { border-color: #df9eac; background: #f9dfe5; }
+:root[data-theme="light"] .toggle { background: #d4d0dc; }
+:root[data-theme="light"] .toggle span { background: #ffffff; box-shadow: 0 1px 3px rgba(25, 22, 34, .2); }
+:root[data-theme="light"] .toggle.active { background: var(--accent-primary); }
+:root[data-theme="light"] .toggle.active span { background: #ffffff; }
+:root[data-theme="light"] .delete-modal { border-color: var(--border-color); }
+:root[data-theme="light"] .cancel-delete { border-color: var(--border-color); background: var(--surface-hover); color: var(--text-primary); }
+
+:root[data-theme="light"] .auth-brand-section { border-color: var(--border-color); }
+:root[data-theme="light"] .admin-brand small,
+:root[data-theme="light"] .admin-eyebrow,
+:root[data-theme="light"] .admin-card-heading a { color: var(--accent-hover); }
+:root[data-theme="light"] .admin-metric svg,
+:root[data-theme="light"] .event-dot.success,
+:root[data-theme="light"] .health-good { color: var(--status-positive) !important; }
+:root[data-theme="light"] .event-dot.success { background: var(--status-positive); }
+:root[data-theme="light"] .event-dot.failure { background: var(--status-negative); }
+:root[data-theme="light"] .plan-list > div,
+:root[data-theme="light"] .plan-list strong,
+:root[data-theme="light"] .admin-feature-list strong,
+:root[data-theme="light"] .integration-list span,
+:root[data-theme="light"] .usage-table > div:not(.admin-empty) { color: var(--text-primary); }
+:root[data-theme="light"] .admin-feature-list small,
+:root[data-theme="light"] .integration-list small,
+:root[data-theme="light"] .admin-table-wrap td small,
+:root[data-theme="light"] .admin-event-list small,
+:root[data-theme="light"] .admin-pagination { color: var(--text-muted); }
+:root[data-theme="light"] .admin-feature-list > div,
+:root[data-theme="light"] .integration-list > div,
+:root[data-theme="light"] .admin-event-list > div,
+:root[data-theme="light"] .usage-table > div:not(.admin-empty) { border-color: var(--border-color); }
+:root[data-theme="light"] .status-pill { background: var(--status-positive-bg); color: var(--status-positive); }
+:root[data-theme="light"] .status-pill.suspended { background: var(--status-negative-bg); color: var(--status-negative); }
+:root[data-theme="light"] .admin-pagination button { border-color: var(--border-color); background: var(--bg-card); color: var(--text-primary); }
+
+:root[data-theme="light"] .payment-result-dashboard-error { color: var(--status-negative); }
+:root[data-theme="light"] .dashboard-plan-badge {
+  border-color: #ddd5ff;
+  background: #eee9ff;
+  color: #5846d4;
+}
+:root[data-theme="light"] .notification-empty-icon {
+  border-color: var(--border-color);
+  background: var(--surface-active);
+  color: var(--accent-hover);
+}
+:root[data-theme="light"] .logout-confirm-icon {
+  border-color: var(--status-negative-border);
+  background: var(--status-negative-bg);
+  color: var(--status-negative);
+}
+:root[data-theme="light"] .logout-confirm-button {
+  border-color: var(--status-negative) !important;
+  background: var(--status-negative);
+}
+:root[data-theme="light"] .logout-confirm-button:hover { background: #951d34; }
+
+@media (max-width: 600px) {
+  .theme-toggle { width: 36px; height: 36px; }
+  .theme-popover { right: -4px; }
+  .navbar-right { gap: 8px; }
+}
+.admin-login { position: relative; }
+.admin-login-theme, .auth-theme-toggle { position: fixed; top: 14px; right: 16px; z-index: 60; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

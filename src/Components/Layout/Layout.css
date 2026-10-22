@@ -1,0 +1,50 @@
+.app-layout {
+  min-height: 100vh;
+  display: flex;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+.app-main {
+  flex: 1;
+  min-width: 0;
+  margin-left: 250px;
+}
+
+.page-content {
+  min-height: calc(100vh - 72px);
+  padding: 24px;
+}
+
+.route-transition {
+  min-width: 0;
+  animation: route-content-in 220ms ease-out both;
+}
+
+@keyframes route-content-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Mobile */
+@media (max-width: 800px) {
+  .app-main {
+    width: 100%;
+    min-width: 0;
+    margin-left: 0;
+    padding-bottom: calc(90px + env(safe-area-inset-bottom));
+  }
+
+  .page-content {
+    width: 100%;
+    min-width: 0;
+    padding: 12px;
+    box-sizing: border-box;
+  }
+}

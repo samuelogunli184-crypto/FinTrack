@@ -1,0 +1,15 @@
+.fintrack-logo { display: inline-flex; align-items: center; flex: 0 0 auto; line-height: 0; }
+.fintrack-logo img { display: block; width: 100%; height: auto; }
+.fintrack-logo-light { display: none !important; }
+:root[data-theme="light"] .fintrack-logo-dark { display: none !important; }
+:root[data-theme="light"] .fintrack-logo-light { display: block !important; }
+.fintrack-logo-horizontal { width: 190px; }
+.fintrack-logo-stacked { width: 140px; }
+.fintrack-logo-icon { width: 38px; }
+.auth-full-logo { width: 210px; }
+.auth-recovery-logo { width: 164px; max-width: 70%; }
+.auth-mobile-logo { width: 200px; }
+.admin-login-logo { width: 190px; margin: 0 auto 18px; }
+.landing-footer-mark { width: 34px; }
+.brand-icon-logo { width: 34px; }
+.payment-result-brand .fintrack-logo { width: 165px; }

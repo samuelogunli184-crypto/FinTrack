@@ -1,0 +1,65 @@
+FinTrack App
+│
+├── Dashboard
+│   ├── Total Balance
+│   ├── Income
+│   ├── Expenses
+│   ├── Cash Flow
+│   ├── Spending Breakdown
+│   ├── Connected Accounts
+│   └── Financial Insights
+│
+├── Transactions
+│   ├── All Transactions
+│   ├── Income
+│   ├── Expenses
+│   └── Filters/Search
+│
+├── Accounts
+│   ├── Connected Banks
+│   └── Connect Bank
+│
+├── Insights
+│   └── AI Financial Insights
+│
+└── Settings
+    ├── Profile
+    ├── Security
+    ├── Notifications
+    └── Subscription
+
+
+
+
+
+ROUTING SYSTEM
+
+
+components/
+│
+├── Layout/
+│   ├── AppLayout.jsx
+│   ├── Sidebar.jsx
+│   └── Navbar.jsx
+│
+├── Dashboard/
+│   ├── Dashboard.jsx
+│   ├── SummaryCards.jsx
+│   ├── CashFlowChart.jsx
+│   ├── SpendingBreakdown.jsx
+│   ├── ConnectedAccounts.jsx
+│   └── FinancialInsights.jsx
+│
+├── Transactions/
+│   ├── Transactions.jsx
+│   └── TransactionTable.jsx
+│
+├── Accounts/
+│   ├── Accounts.jsx
+│   └── ConnectBank.jsx
+│
+├── Insights/
+│   └── Insights.jsx
+│
+└── Settings/
+    └── Settings.jsx
