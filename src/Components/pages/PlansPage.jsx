@@ -5,6 +5,7 @@ import subscriptionPlans from "./subscriptionPlans";
 import PaymentTrustMessage from "./PaymentTrustMessage";
 import BrandLogo from "../Brand/BrandLogo";
 import { apiUrl } from "../../utils/api";
+import { isValidCheckoutUrl } from "../../utils/checkoutUrl";
 import { getAnalyticsContext, trackSiteEvent } from "../../utils/siteAnalytics";
 import "./styles/LandingPage.css";
 import "./styles/PlansPage.css";
@@ -46,11 +47,10 @@ const PlansPage = ({ isLoggedIn = false }) => {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.message || "Unable to start checkout.");
-      const checkoutUrl = new URL(data.authorizationUrl);
-      if (checkoutUrl.protocol !== "https:" || checkoutUrl.hostname !== "checkout.bachs.io") {
+      if (!isValidCheckoutUrl(data.authorizationUrl)) {
         throw new Error("Bachs returned an invalid checkout URL.");
       }
-      window.location.replace(checkoutUrl.toString());
+      window.location.replace(data.authorizationUrl);
     } catch (error) {
       setStatus(error.message || "Unable to start checkout. Please try again.");
       setCheckoutPlan("");

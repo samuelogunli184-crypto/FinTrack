@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { AlertCircle, LoaderCircle } from "lucide-react";
 import { apiUrl } from "../../utils/api";
+import { isValidCheckoutUrl } from "../../utils/checkoutUrl";
 import { getAnalyticsContext } from "../../utils/siteAnalytics";
 import ThemeToggle from "../Theme/ThemeToggle";
 import BrandLogo from "../Brand/BrandLogo";
@@ -34,11 +35,10 @@ const PaymentCheckout = () => {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.message || "Unable to start checkout.");
-      const checkoutUrl = new URL(data.authorizationUrl);
-      if (checkoutUrl.protocol !== "https:" || checkoutUrl.hostname !== "checkout.bachs.io") {
+      if (!isValidCheckoutUrl(data.authorizationUrl)) {
         throw new Error("Bachs returned an invalid checkout URL.");
       }
-      return checkoutUrl.toString();
+      return data.authorizationUrl;
     })();
 
     checkoutPromise.current
