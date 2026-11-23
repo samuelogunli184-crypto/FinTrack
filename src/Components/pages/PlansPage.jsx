@@ -47,8 +47,8 @@ const PlansPage = ({ isLoggedIn = false }) => {
       const data = await response.json();
       if (!response.ok) throw new Error(data.message || "Unable to start checkout.");
       const checkoutUrl = new URL(data.authorizationUrl);
-      if (checkoutUrl.protocol !== "https:" || checkoutUrl.hostname !== "checkout.paystack.com") {
-        throw new Error("Paystack returned an invalid checkout URL.");
+      if (checkoutUrl.protocol !== "https:" || checkoutUrl.hostname !== "checkout.bachs.io") {
+        throw new Error("Bachs returned an invalid checkout URL.");
       }
       window.location.replace(checkoutUrl.toString());
     } catch (error) {
@@ -140,14 +140,14 @@ const PlansPage = ({ isLoggedIn = false }) => {
                     onClick={() => choosePlan(plan)}
                     disabled={Boolean(checkoutPlan)}
                   >
-                    {checkoutPlan === plan.id ? "Connecting to Paystack…" : plan.id === "free" ? "Get Started Free" : `Choose ${plan.name}`}
+                    {checkoutPlan === plan.id ? "Connecting to Bachs…" : plan.id === "free" ? "Get Started Free" : `Choose ${plan.name}`}
                   </button>
                 </article>
               ))}
             </div>
 
             <PaymentTrustMessage />
-            {isLoggedIn && <p className="plans-availability-note">Paid plan access begins only after Paystack confirms your payment.</p>}
+            {isLoggedIn && <p className="plans-availability-note">Paid plan access begins only after Bachs confirms your payment.</p>}
             {status && <p className="pricing-status" role="status">{status}</p>}
           </div>
         </section>

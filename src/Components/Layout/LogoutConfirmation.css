@@ -27,9 +27,9 @@
   height: 42px;
   place-items: center;
   margin-bottom: 18px;
-  border: 1px solid rgba(255, 113, 128, 0.2);
+  border: 1px solid rgba(244, 63, 94, 0.2);
   border-radius: 13px;
-  background: rgba(255, 113, 128, 0.1);
+  background: rgba(244, 63, 94, 0.1);
   color: #ff8491;
 }
 

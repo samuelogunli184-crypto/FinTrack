@@ -166,7 +166,7 @@ router.get("/overview", async (req, res) => {
     const planCounts = { Free: 0, Plus: 0, Pro: 0 };
     plans.forEach(({ _id, count }) => { if (_id in planCounts) planCounts[_id] = count; });
     const verifiedRevenueKobo = verifiedPayments.reduce((sum, row) => sum + row.amountKobo, 0);
-    res.json({ range: { days, interval, start, end: now }, metrics: { totalUsers, newUsers, activeDaily, activeMonthly, plans: planCounts, verifiedRevenueKobo, verifiedPayments: verifiedPayments.reduce((sum, row) => sum + row.users.length, 0), failedPayments, unresolvedAlerts: failedPayments }, charts: { signups: dailySignups.map(row => ({ ...row, _id: row._id.toISOString() })), activity: dailyActivity.map(row => ({ ...row, _id: row._id.toISOString() })), features }, recentEvents: events, availability: { revenue: "Paystack-confirmed payment records", subscriptions: "Plan counts use active, unexpired subscription records", ai: "No AI integration configured", bank: "No bank sync integration configured", alerts: failedPayments ? `${failedPayments} failed or review payments need attention` : "No failed or review payments in selected period" } });
+    res.json({ range: { days, interval, start, end: now }, metrics: { totalUsers, newUsers, activeDaily, activeMonthly, plans: planCounts, verifiedRevenueKobo, verifiedPayments: verifiedPayments.reduce((sum, row) => sum + row.users.length, 0), failedPayments, unresolvedAlerts: failedPayments }, charts: { signups: dailySignups.map(row => ({ ...row, _id: row._id.toISOString() })), activity: dailyActivity.map(row => ({ ...row, _id: row._id.toISOString() })), features }, recentEvents: events, availability: { revenue: "Backend-verified NGN payment records; historical Paystack records are retained", subscriptions: "Plan counts use active, unexpired subscription records", ai: "No AI integration configured", bank: "No bank sync integration configured", alerts: failedPayments ? `${failedPayments} failed or review payments need attention` : "No failed or review payments in selected period" } });
   } catch (error) {
     console.error("Admin overview failed", error.message);
     res.status(500).json({ message: "Unable to load admin analytics." });
@@ -203,7 +203,7 @@ router.get("/revenue", async (req, res) => {
   const previousGrossKobo = previousRows[0]?.amountKobo || 0;
   const statuses = { initializing: 0, pending: 0, success: 0, failed: 0, review: 0 };
   statusRows.forEach(row => { if (row._id in statuses) statuses[row._id] = row.count; });
-  return res.json({ available: true, provider: "Paystack", currency: "NGN", range: { days: range.days, start: range.start, end: range.end }, grossKobo, successfulPayments: byPlan.Plus.payments + byPlan.Pro.payments, averagePaymentKobo: grossKobo ? Math.round(grossKobo / (byPlan.Plus.payments + byPlan.Pro.payments)) : 0, previousGrossKobo, byPlan, trend: trend.map(row => ({ date: row._id, amountKobo: row.amountKobo, payments: row.count })), attempts: { total: attemptTotal, statuses }, refunds: { available: false }, settlement: { available: false } });
+  return res.json({ available: true, provider: "Bachs", historicalProviderRecordsRetained: true, currency: "NGN", range: { days: range.days, start: range.start, end: range.end }, grossKobo, successfulPayments: byPlan.Plus.payments + byPlan.Pro.payments, averagePaymentKobo: grossKobo ? Math.round(grossKobo / (byPlan.Plus.payments + byPlan.Pro.payments)) : 0, previousGrossKobo, byPlan, trend: trend.map(row => ({ date: row._id, amountKobo: row.amountKobo, payments: row.count })), attempts: { total: attemptTotal, statuses }, refunds: { available: false }, settlement: { available: false } });
 });
 
 router.get("/analytics", async (req, res) => {
@@ -288,10 +288,10 @@ router.get("/payments", async (req, res) => {
   if (req.query.status) match.status = req.query.status;
   if (range) match.createdAt = { $gte: range.start, $lte: range.end };
   const [payments, total] = await Promise.all([
-    PaymentTransaction.find(match).sort({ createdAt: -1 }).skip((pagination.page - 1) * pagination.limit).limit(pagination.limit).populate("user", "name email").select("reference user plan billingInterval amountKobo currency status createdAt paidAt providerTransactionId entitlementAppliedAt").lean(),
+    PaymentTransaction.find(match).sort({ createdAt: -1 }).skip((pagination.page - 1) * pagination.limit).limit(pagination.limit).populate("user", "name email").select("reference user plan billingInterval amount amountKobo currency provider status createdAt paidAt providerTransactionId entitlementAppliedAt").lean(),
     PaymentTransaction.countDocuments(match),
   ]);
-  return res.json({ payments: payments.map(payment => ({ reference: payment.reference, customer: payment.user ? { name: payment.user.name, email: payment.user.email } : null, plan: payment.plan, billingInterval: payment.billingInterval, amountKobo: payment.amountKobo, currency: payment.currency, provider: "Paystack", status: payment.status, createdAt: payment.createdAt, paidAt: payment.paidAt, verified: payment.status === "success" && Boolean(payment.entitlementAppliedAt) })), page: pagination.page, limit: pagination.limit, total, pages: Math.ceil(total / pagination.limit), refundsTracked: false, settlementTracked: false });
+  return res.json({ payments: payments.map(payment => ({ reference: payment.reference, customer: payment.user ? { name: payment.user.name, email: payment.user.email } : null, plan: payment.plan, billingInterval: payment.billingInterval, amount: payment.amount || "", amountKobo: payment.amountKobo, currency: payment.currency, provider: payment.provider === "bachs" ? "Bachs" : "Paystack", status: payment.status, createdAt: payment.createdAt, paidAt: payment.paidAt, verified: payment.status === "success" && Boolean(payment.entitlementAppliedAt) })), page: pagination.page, limit: pagination.limit, total, pages: Math.ceil(total / pagination.limit), refundsTracked: false, settlementTracked: false });
 });
 
 router.get("/users", async (req, res) => {
@@ -372,8 +372,17 @@ router.get("/audit", async (req, res) => {
 });
 
 router.get("/health", async (_req, res) => {
-  const paystackConfigured = Boolean(process.env.PAYSTACK_SECRET_KEY && process.env.PAYSTACK_CALLBACK_URL && process.env.PAYSTACK_PLAN_PLUS_MONTHLY && process.env.PAYSTACK_PLAN_PLUS_YEARLY && process.env.PAYSTACK_PLAN_PRO_MONTHLY && process.env.PAYSTACK_PLAN_PRO_YEARLY);
-  res.json({ database: mongoose.connection.readyState === 1 ? "connected" : "unavailable", payment: paystackConfigured ? "configuration_present" : "not_configured", analytics: "connected", ai: "not_configured", bankSync: "not_configured", monitoring: "basic_request_health_only" });
+  const bachsConfigured = Boolean(
+    process.env.BACHS_API_KEY
+      && process.env.BACHS_WEBHOOK_SECRET
+      && process.env.BACHS_SUCCESS_URL
+      && process.env.BACHS_CANCEL_URL
+      && process.env.BACHS_PRODUCT_PLUS_MONTHLY
+      && process.env.BACHS_PRODUCT_PLUS_YEARLY
+      && process.env.BACHS_PRODUCT_PRO_MONTHLY
+      && process.env.BACHS_PRODUCT_PRO_YEARLY,
+  );
+  res.json({ database: mongoose.connection.readyState === 1 ? "connected" : "unavailable", payment: bachsConfigured ? "configuration_present" : "not_configured", analytics: "connected", ai: "not_configured", bankSync: "not_configured", monitoring: "basic_request_health_only" });
 });
 
 module.exports = router;

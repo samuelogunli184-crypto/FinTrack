@@ -148,12 +148,13 @@ test("payment report paginates safe customer and provider payment fields", async
     assert.equal(body.total, 1);
     assert.equal(body.payments[0].reference, "FT-test-payment");
     assert.equal(body.payments[0].verified, true);
-    assert.equal(body.payments[0].provider, "Paystack");
+    assert.equal(body.payments[0].provider, "Bachs");
+    assert.equal(body.payments[0].amount, "2500.00");
     assert.equal("analyticsSessionHash" in body.payments[0], false);
   }, {
     paymentFind: filter => {
       filterSeen = filter;
-      return { sort() { return this; }, skip() { return this; }, limit() { return this; }, populate() { return this; }, select() { return this; }, lean: async () => [{ reference: "FT-test-payment", user: { name: "Customer", email: "customer@example.com" }, plan: "Plus", billingInterval: "monthly", amountKobo: 250000, currency: "NGN", status: "success", createdAt: new Date(), paidAt: new Date(), entitlementAppliedAt: new Date(), analyticsSessionHash: "private" }] };
+      return { sort() { return this; }, skip() { return this; }, limit() { return this; }, populate() { return this; }, select() { return this; }, lean: async () => [{ reference: "FT-test-payment", user: { name: "Customer", email: "customer@example.com" }, plan: "Plus", billingInterval: "monthly", amount: "2500.00", amountKobo: 250000, currency: "NGN", provider: "bachs", status: "success", createdAt: new Date(), paidAt: new Date(), entitlementAppliedAt: new Date(), analyticsSessionHash: "private" }] };
     },
     paymentCount: async filter => { assert.deepEqual(filter, filterSeen); return 1; },
   });

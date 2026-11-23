@@ -14,7 +14,7 @@ async function getEntitlement(userId, now = new Date()) {
     currentPeriodEnd: { $gt: now },
   }).lean();
   const plan = subscription?.plan || "Free";
-  return { plan, limits: PLANS[plan] || PLANS.Free, source: subscription ? "paystack" : "free", currentPeriodEnd: subscription?.currentPeriodEnd || null };
+  return { plan, limits: PLANS[plan] || PLANS.Free, source: subscription?.provider || (subscription ? "verified_subscription" : "free"), currentPeriodEnd: subscription?.currentPeriodEnd || null };
 }
 
 function transactionQuery(entitlement, userId, now = new Date()) {

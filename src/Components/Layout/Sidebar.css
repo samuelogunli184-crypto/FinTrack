@@ -47,7 +47,7 @@
   font-size: 17px;
   font-weight: 700;
 
-  box-shadow: 0 0 20px rgba(124, 108, 255, 0.2);
+  box-shadow: 0 0 20px rgba(99, 102, 241, 0.2);
 }
 
 /* Navigation */
@@ -172,8 +172,8 @@
 }
 
 .logout-button:hover {
-  background: rgba(255, 113, 128, 0.08);
-  color: #ff7180;
+  background: rgba(244, 63, 94, 0.08);
+  color: #f43f5e;
 }
 
 /* Mobile */

@@ -13,7 +13,7 @@ function moneyFromKobo(amountKobo, currency = "NGN") {
 
 const PaymentCallback = ({ onGoToDashboard }) => {
   const [searchParams] = useSearchParams();
-  const callbackReferences = [...searchParams.getAll("reference"), ...searchParams.getAll("trxref")].filter(Boolean);
+  const callbackReferences = [...searchParams.getAll("reference"), ...searchParams.getAll("checkout_id")].filter(Boolean);
   const distinctReferences = [...new Set(callbackReferences)];
   const referenceMismatch = distinctReferences.length > 1;
   const reference = referenceMismatch ? "" : distinctReferences[0] || "";
@@ -31,7 +31,7 @@ const PaymentCallback = ({ onGoToDashboard }) => {
       ? { state: "failed", message: "This return link does not include a payment reference, so we can’t verify a payment." }
       : !localStorage.getItem("token")
         ? { state: "failed", message: "Sign in to the FinTrack account used at checkout to verify this payment." }
-        : { state: "loading", message: "We’re checking the transaction directly with Paystack." });
+        : { state: "loading", message: "We’re checking the transaction directly with Bachs." });
 
   const verify = useCallback(async () => {
     const token = localStorage.getItem("token");
@@ -43,15 +43,15 @@ const PaymentCallback = ({ onGoToDashboard }) => {
       });
       const data = await response.json();
       if (data.status === "success" && response.ok && data.payment && data.subscription) {
-        return { state: "success", payment: data.payment, subscription: data.subscription, message: "Paystack confirmed your payment and FinTrack activated your subscription." };
+        return { state: "success", payment: data.payment, subscription: data.subscription, message: "Bachs confirmed your payment and FinTrack activated your subscription." };
       } else if (response.status >= 500) {
         return { state: "retryable", message: "Verification is temporarily unavailable. No plan access was changed. Please try again." };
       } else if (data.status === "failed") {
-        return { state: "failed", message: "Paystack did not complete this payment. Your current plan and access remain unchanged." };
+        return { state: "failed", message: "Bachs did not complete this payment. Your current plan and access remain unchanged." };
       } else if (data.status === "cancelled") {
         return { state: "cancelled", message: "Checkout was cancelled before payment completed. Your current plan and access remain unchanged." };
       } else if (data.status === "pending") {
-        return { state: "pending", message: "Paystack has not confirmed this transaction yet. We have not changed your plan." };
+        return { state: "pending", message: "Bachs has not confirmed this transaction yet. We have not changed your plan." };
       } else if ([401, 403].includes(response.status)) {
         return { state: "failed", message: "Sign in to the FinTrack account used at checkout to verify this payment." };
       } else {
@@ -103,7 +103,7 @@ const PaymentCallback = ({ onGoToDashboard }) => {
       <section className={`payment-result-card is-${statePresentation.tone}${result.state === "success" ? " payment-success-modal" : ""}`} aria-live="polite" aria-busy={result.state === "loading"} {...(result.state === "success" ? { role: "dialog", "aria-modal": "true", "aria-labelledby": "payment-success-title" } : {})}>
         <div className="payment-result-orb" aria-hidden="true" />
         <div className="payment-result-icon"><StatusIcon size={28} className={result.state === "loading" ? "payment-result-spin" : ""} aria-hidden="true" /></div>
-        <p className="payment-result-eyebrow">{result.state === "success" ? "PAYMENT CONFIRMATION" : "PAYSTACK CHECKOUT"}</p>
+        <p className="payment-result-eyebrow">{result.state === "success" ? "PAYMENT CONFIRMATION" : "BACHS SECURE CHECKOUT"}</p>
         <h1 id={result.state === "success" ? "payment-success-title" : undefined}>{result.state === "success" ? "Payment Successful" : statePresentation.title}</h1>
         <p className="payment-result-message">{result.state === "success" ? "Your payment has been verified and your subscription is ready." : result.message}</p>
 
@@ -118,7 +118,7 @@ const PaymentCallback = ({ onGoToDashboard }) => {
         {result.state === "success"
           ? <button ref={dashboardLinkRef} type="button" onClick={goToDashboard} disabled={dashboardLoading} className="payment-result-primary">{dashboardLoading ? "Checking your session..." : "Go to Dashboard"} <ArrowRight size={17} /></button>
           : <div className="payment-result-actions">
-            {(result.state === "pending" || result.state === "retryable") && reference && <button type="button" className="payment-result-primary" onClick={() => { setResult({ state: "loading", message: "We’re checking the transaction directly with Paystack." }); setRetryCount(count => count + 1); }}>Retry verification <ArrowRight size={17} /></button>}
+            {(result.state === "pending" || result.state === "retryable") && reference && <button type="button" className="payment-result-primary" onClick={() => { setResult({ state: "loading", message: "We’re checking the transaction directly with Bachs." }); setRetryCount(count => count + 1); }}>Retry verification <ArrowRight size={17} /></button>}
             <Link to="/plans" className="payment-result-secondary">Return to plans</Link>
             {(result.state === "cancelled" || result.state === "success") && <Link to="/dashboard" className="payment-result-secondary">Go to dashboard</Link>}
           </div>}

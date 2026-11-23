@@ -13,8 +13,8 @@
 .insights-metric-card strong{display:block;overflow:hidden;margin-top:11px;font:600 19px "Space Grotesk",sans-serif;text-overflow:ellipsis;white-space:nowrap}
 .insights-metric-card .insights-metric-category{font-size:15px}
 .insights-metric-card small{display:block;margin-top:4px;color:var(--text-muted);font-size:9px}
-.insights-metric-card.is-positive strong{color:var(--status-positive,#70d6a0)}
-.insights-metric-card.is-negative strong{color:var(--status-negative,#ff7180)}
+.insights-metric-card.is-positive strong{color:var(--status-positive,#10b981)}
+.insights-metric-card.is-negative strong{color:var(--status-negative,#f43f5e)}
 .insights-workspace-grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(285px,.85fr);align-items:start;gap:14px}
 .insights-primary-column,.insights-assistant-column{display:grid;align-content:start;gap:13px;min-width:0}
 .insights-feature-card,.insights-categories-card,.insights-empty-state,.insights-next-step,.ask-fintrack-card{border:1px solid var(--border-color);border-radius:13px;background:var(--bg-card)}

@@ -3,133 +3,156 @@ const express = require("express");
 const User = require("../models/User");
 const PaymentTransaction = require("../models/PaymentTransaction");
 const UserSubscription = require("../models/UserSubscription");
+const BachsWebhookEvent = require("../models/BachsWebhookEvent");
 const authMiddleware = require("../middleware/authMiddleware");
-const { PLANS, getEntitlement } = require("../services/subscriptionEntitlements");
-const { verifyConfiguredPlan, initializeTransaction, verifyTransaction } = require("../services/paystack");
-const { activateVerifiedPayment, validateRecurringWebhook } = require("../services/paymentFulfillment");
+const { getEntitlement } = require("../services/subscriptionEntitlements");
+const bachs = require("../services/bachs");
+const { amountToKobo, paymentSummary, activateVerifiedPayment } = require("../services/paymentFulfillment");
 const { hashIdentifier, recordSiteEvent } = require("../services/siteAnalytics");
 
 const router = express.Router();
+const PAID_PLANS = new Set(["Plus", "Pro"]);
+const BILLING_INTERVALS = new Set(["monthly", "yearly"]);
 
-function isValidCallbackUrl(value) {
-  try {
-    const url = new URL(value);
-    return ["https:", "http:"].includes(url.protocol) && (url.protocol === "https:" || ["localhost", "127.0.0.1"].includes(url.hostname));
-  } catch { return false; }
+function signatureIsValid(rawBody, signatureHeader, secret = process.env.BACHS_WEBHOOK_SECRET, now = Date.now()) {
+  if (!Buffer.isBuffer(rawBody) || !signatureHeader || !secret) return false;
+  const parts = signatureHeader.split(",").map(part => part.trim());
+  const timestampPart = parts.find(part => part.startsWith("t="));
+  const timestamp = timestampPart?.slice(2);
+  if (!/^\d{1,12}$/.test(timestamp || "")) return false;
+  const timestampSeconds = Number(timestamp);
+  if (!Number.isSafeInteger(timestampSeconds) || Math.abs(Math.floor(now / 1000) - timestampSeconds) > 300) return false;
+  const signatures = parts.filter(part => part.startsWith("v1=")).map(part => part.slice(3)).filter(value => /^[a-f\d]{64}$/i.test(value));
+  if (!signatures.length) return false;
+
+  const expected = crypto.createHmac("sha256", secret).update(`${timestamp}.`).update(rawBody).digest();
+  return signatures.some(signature => {
+    const received = Buffer.from(signature, "hex");
+    return expected.length === received.length && crypto.timingSafeEqual(expected, received);
+  });
 }
 
-function signatureIsValid(rawBody, signature, secret = process.env.PAYSTACK_SECRET_KEY) {
-  if (!Buffer.isBuffer(rawBody) || !signature || !secret || !/^[a-f\d]{128}$/i.test(signature)) return false;
-  const expected = crypto.createHmac("sha512", secret).update(rawBody).digest();
-  const received = Buffer.from(signature, "hex");
-  return expected.length === received.length && crypto.timingSafeEqual(expected, received);
+async function saveWebhookReceipt(event, outcome) {
+  try {
+    await BachsWebhookEvent.create({
+      eventId: event.id,
+      type: event.type,
+      checkoutId: event.data?.checkout_id || "",
+      reference: event.data?.reference || "",
+      outcome,
+    });
+  } catch (error) {
+    if (error.code !== 11000) throw error;
+  }
+}
+
+function eventSignalsPaidCheckout(event) {
+  if (event.type === "checkout.completed") {
+    return event.data.status === "completed" && event.data.mode === "payment" && event.data.payment_status === "paid";
+  }
+  return event.type === "collection.succeeded" && event.data.status === "SUCCEEDED";
+}
+
+async function processBachsWebhook(event) {
+  if (await BachsWebhookEvent.exists({ eventId: event.id })) return "duplicate";
+  if (!["checkout.completed", "collection.succeeded"].includes(event.type) || !eventSignalsPaidCheckout(event)) {
+    await saveWebhookReceipt(event, "ignored");
+    return "ignored";
+  }
+
+  const checkoutId = event.data.checkout_id;
+  if (typeof checkoutId !== "string" || !/^chk_[A-Za-z0-9]+$/.test(checkoutId)) {
+    await saveWebhookReceipt(event, "ignored");
+    return "ignored";
+  }
+
+  const lookup = [{ providerCheckoutId: checkoutId }];
+  if (typeof event.data.reference === "string" && event.data.reference) lookup.push({ reference: event.data.reference });
+  const payment = await PaymentTransaction.findOne({ provider: "bachs", $or: lookup });
+  if (!payment) {
+    await saveWebhookReceipt(event, "ignored");
+    return "ignored";
+  }
+
+  if ((event.data.reference && event.data.reference !== payment.reference)
+    || event.data.currency !== "NGN"
+    || event.data.amount !== payment.amount) {
+    await PaymentTransaction.updateOne(
+      { _id: payment._id, status: { $ne: "success" } },
+      { $set: { status: "review", failureReason: "The signed Bachs event did not match the saved payment amount, currency, or reference." } },
+    );
+    await saveWebhookReceipt(event, "review");
+    return "review";
+  }
+
+  if (payment.status === "success" && payment.entitlementAppliedAt) {
+    await saveWebhookReceipt(event, "fulfilled");
+    return "fulfilled";
+  }
+  if (!["initializing", "pending"].includes(payment.status)) {
+    await saveWebhookReceipt(event, "ignored");
+    return "ignored";
+  }
+
+  const checkout = await bachs.getCheckoutSession(checkoutId);
+  if (checkout.checkout_id !== checkoutId) throw Object.assign(new Error("Bachs returned a different checkout."), { status: 502 });
+  if (payment.status === "initializing") {
+    payment.providerCheckoutId = checkoutId;
+    payment.status = "pending";
+    await payment.save();
+  }
+
+  const user = await User.findById(payment.user).select("email accountStatus").lean();
+  if (!user || user.accountStatus === "suspended") {
+    await PaymentTransaction.updateOne(
+      { _id: payment._id, status: { $ne: "success" } },
+      { $set: { status: "review", failureReason: "Payment account is unavailable." } },
+    );
+    await saveWebhookReceipt(event, "review");
+    return "review";
+  }
+
+  try {
+    await activateVerifiedPayment(payment, checkout, user);
+  } catch (error) {
+    if (error.status !== 409) throw error;
+    await saveWebhookReceipt(event, "review");
+    return "review";
+  }
+  await saveWebhookReceipt(event, "fulfilled");
+  return "fulfilled";
 }
 
 router.post("/webhook", async (req, res) => {
-  if (!signatureIsValid(req.rawBody, req.get("x-paystack-signature"))) return res.status(401).json({ message: "Invalid webhook signature." });
+  if (!process.env.BACHS_WEBHOOK_SECRET) return res.status(503).json({ message: "Bachs webhook verification is not configured." });
+  if (!signatureIsValid(req.rawBody, req.get("x-bachs-signature-v2"))) return res.status(400).json({ message: "Invalid webhook signature." });
   const event = req.body;
-  if (!event || typeof event.event !== "string" || !event.data) return res.status(400).json({ message: "Invalid webhook event." });
+  if (!event || typeof event.id !== "string" || event.id.length > 128 || typeof event.type !== "string" || !event.data || typeof event.data !== "object") {
+    return res.status(400).json({ message: "Invalid webhook event." });
+  }
+
   try {
-    if (event.event === "charge.success" || (event.event === "invoice.update" && event.data.status === "success" && event.data.paid)) {
-      const reference = event.data.reference || event.data.transaction?.reference;
-      if (!reference) return res.status(200).json({ received: true });
-      await processSuccessfulWebhook(reference, event.data);
-    } else if (event.event === "subscription.create") {
-      await attachSubscriptionCode(event.data);
-    } else if (event.event === "subscription.not_renew") {
-      const code = event.data.subscription_code || event.data.subscription?.subscription_code;
-      if (code) await UserSubscription.updateOne({ paystackSubscriptionCode: code }, { $set: { status: "non_renewing" } });
-    } else if (event.event === "subscription.disable") {
-      const code = event.data.subscription_code || event.data.subscription?.subscription_code;
-      if (code) await UserSubscription.updateOne({ paystackSubscriptionCode: code }, { $set: { status: "non_renewing" } });
-    } else if (event.event === "invoice.payment_failed") {
-      const code = event.data.subscription?.subscription_code;
-      if (code) await UserSubscription.updateOne({ paystackSubscriptionCode: code, status: { $in: ["active", "non_renewing"] } }, { $set: { status: "attention" } });
-    }
-    return res.status(200).json({ received: true });
+    const outcome = await processBachsWebhook(event);
+    return res.status(200).json({ received: true, outcome });
   } catch (error) {
-    console.error("Paystack webhook processing failed:", error.message);
-    return res.status(error.status || 500).json({ message: "Webhook processing failed." });
+    console.error("Bachs webhook processing failed:", error.message);
+    return res.status(error.status >= 500 ? error.status : 500).json({ message: "Webhook processing failed." });
   }
 });
 
-async function attachSubscriptionCode(data) {
-  const code = data.subscription_code || data.subscription?.subscription_code;
-  const planCode = data.plan?.plan_code;
-  const email = data.customer?.email;
-  if (!code || !planCode || !email) return;
-  const user = await User.findOne({ email: email.toLowerCase() }).select("_id").lean();
-  if (!user) return;
-  const pending = await PaymentTransaction.findOne({ user: user._id, planCode, status: "pending", createdAt: { $gte: new Date(Date.now() - 24 * 60 * 60 * 1000) } }).sort({ createdAt: -1 });
-  if (pending) {
-    pending.paystackSubscriptionCode = code;
-    await pending.save();
-  }
-}
-
-async function processSuccessfulWebhook(reference, eventData) {
-  const payment = await PaymentTransaction.findOne({ reference });
-  const providerCode = eventData.subscription?.subscription_code;
-  if (payment) {
-    if (payment.status === "success" && payment.entitlementAppliedAt) {
-      if (providerCode && !payment.paystackSubscriptionCode) {
-        await PaymentTransaction.updateOne({ _id: payment._id, paystackSubscriptionCode: "" }, { $set: { paystackSubscriptionCode: providerCode } });
-        await UserSubscription.updateOne({ user: payment.user, paystackSubscriptionCode: "" }, { $set: { paystackSubscriptionCode: providerCode } });
-      }
-      return;
-    }
-    if (payment.status !== "pending") return;
-    const [user, charge] = await Promise.all([
-      User.findById(payment.user).select("email accountStatus").lean(),
-      verifyTransaction(reference),
-    ]);
-    if (!user || user.accountStatus === "suspended") throw Object.assign(new Error("Payment account is unavailable."), { status: 409 });
-    await activateVerifiedPayment(payment, charge, user, providerCode || "");
-    return;
-  }
-
-  if (!providerCode) return;
-  const subscription = await UserSubscription.findOne({ paystackSubscriptionCode: providerCode }).lean();
-  if (!subscription) return;
-  const [user, charge] = await Promise.all([
-    User.findById(subscription.user).select("email accountStatus").lean(),
-    verifyTransaction(reference),
-  ]);
-  if (!user || user.accountStatus === "suspended") throw Object.assign(new Error("Payment account is unavailable."), { status: 409 });
-  const validationError = validateRecurringWebhook(charge, subscription, user.email);
-  if (validationError) throw Object.assign(new Error(validationError), { status: 409 });
-  const providerPlanCode = eventData.subscription?.plan?.plan_code;
-  if (providerPlanCode && providerPlanCode !== subscription.paystackPlanCode) throw Object.assign(new Error("Webhook plan does not match the saved subscription."), { status: 409 });
-  const paymentRenewal = await PaymentTransaction.create({
-    user: subscription.user,
-    reference,
-    plan: subscription.plan,
-    billingInterval: subscription.billingInterval,
-    planCode: subscription.paystackPlanCode,
-    amountKobo: charge.amount,
-    currency: "NGN",
-    status: "pending",
-    paystackSubscriptionCode: providerCode,
-  }).catch(async error => {
-    if (error.code !== 11000) throw error;
-    return PaymentTransaction.findOne({ reference });
-  });
-  if (!paymentRenewal || paymentRenewal.status === "success") return;
-  await activateVerifiedPayment(paymentRenewal, charge, user, providerCode, { recurring: true });
-}
-
 router.post("/initialize", authMiddleware, async (req, res) => {
   const { plan, billingInterval } = req.body || {};
-  if (!["Plus", "Pro"].includes(plan) || !["monthly", "yearly"].includes(billingInterval)) {
+  if (!PAID_PLANS.has(plan) || !BILLING_INTERVALS.has(billingInterval)) {
     return res.status(400).json({ message: "Choose a valid paid plan and billing interval." });
   }
-  if (!process.env.PAYSTACK_CALLBACK_URL || !isValidCallbackUrl(process.env.PAYSTACK_CALLBACK_URL)) {
-    return res.status(503).json({ message: "PAYSTACK_CALLBACK_URL must be configured before checkout is available." });
+  if (!bachs.isPublicHttpsUrl(process.env.BACHS_SUCCESS_URL) || !bachs.isPublicHttpsUrl(process.env.BACHS_CANCEL_URL)) {
+    return res.status(503).json({ message: "BACHS_SUCCESS_URL and BACHS_CANCEL_URL must be public HTTPS URLs." });
   }
+
   try {
-    const user = await User.findById(req.user.userId).select("email accountStatus").lean();
+    const user = await User.findById(req.user.userId).select("email name accountStatus").lean();
     if (!user || user.accountStatus === "suspended") return res.status(403).json({ message: "This account cannot start a payment." });
-    const { code, amountKobo } = await verifyConfiguredPlan(plan, billingInterval, PLANS);
+    const { productId, amount } = await bachs.verifyProduct(plan, billingInterval);
     const reference = `FT-${crypto.randomUUID()}`;
     const analyticsVisitorHash = hashIdentifier(req.body?.visitorId || "");
     const analyticsSessionHash = hashIdentifier(req.body?.sessionId || "");
@@ -138,72 +161,108 @@ router.post("/initialize", authMiddleware, async (req, res) => {
       reference,
       plan,
       billingInterval,
-      planCode: code,
-      amountKobo,
+      provider: "bachs",
+      providerProductId: productId,
+      amount,
+      amountKobo: amountToKobo(amount),
       currency: "NGN",
       status: "initializing",
       analyticsVisitorHash,
       analyticsSessionHash,
     });
-    let checkout;
+
     try {
-      checkout = await initializeTransaction({
+      const checkout = await bachs.createCheckoutSession({
+        productId,
+        amount,
         email: user.email,
-        currency: "NGN",
-        plan: code,
+        name: user.name,
         reference,
-        callback_url: process.env.PAYSTACK_CALLBACK_URL,
-        metadata: { userId: String(user._id), plan, billingInterval },
+        userId: user._id,
+        plan,
+        billingInterval,
       });
-      const checkoutUrl = new URL(checkout.authorization_url);
-      if (checkoutUrl.protocol !== "https:" || checkoutUrl.hostname !== "checkout.paystack.com") throw new Error("Paystack returned an invalid checkout URL.");
+      if (checkout.reference !== reference) throw Object.assign(new Error("Bachs returned a different checkout reference."), { status: 502 });
       payment.status = "pending";
-      payment.checkoutUrl = checkoutUrl.toString();
+      payment.providerCheckoutId = checkout.checkout_id;
+      payment.checkoutUrl = checkout.checkout_url;
       await payment.save();
-      if (analyticsVisitorHash && analyticsSessionHash) await recordSiteEvent({ eventId: `checkout-${crypto.createHash("sha256").update(reference).digest("hex")}`, event: "checkout_started", path: "/payment/checkout", visitorHash: analyticsVisitorHash, sessionHash: analyticsSessionHash, source: req.body?.source || req.get("referer") || "", userAgent: req.get("user-agent") || "" });
+      if (analyticsVisitorHash && analyticsSessionHash) await recordSiteEvent({
+        eventId: `checkout-${crypto.createHash("sha256").update(reference).digest("hex")}`,
+        event: "checkout_started",
+        path: "/payment/checkout",
+        visitorHash: analyticsVisitorHash,
+        sessionHash: analyticsSessionHash,
+        source: req.body?.source || req.get("referer") || "",
+        userAgent: req.get("user-agent") || "",
+      });
+
+      return res.status(201).json({
+        authorizationUrl: payment.checkoutUrl,
+        checkoutUrl: payment.checkoutUrl,
+        checkoutId: payment.providerCheckoutId,
+        reference,
+        plan,
+        billingInterval,
+        amount,
+        currency: payment.currency,
+      });
     } catch (error) {
       payment.status = "failed";
       payment.failureReason = error.message.slice(0, 300);
       await payment.save();
       throw error;
     }
-    return res.status(201).json({ authorizationUrl: payment.checkoutUrl, reference, plan, billingInterval, amountKobo });
   } catch (error) {
-    console.error("Paystack initialization failed:", error.message);
+    console.error("Bachs checkout initialization failed:", error.message);
     return res.status(error.status || 502).json({ message: error.status ? error.message : "Unable to start checkout. Please try again." });
   }
 });
 
 router.post("/verify/:reference", authMiddleware, async (req, res) => {
-  const reference = typeof req.params.reference === "string" ? req.params.reference : "";
-  if (!/^[A-Za-z0-9.=-]{1,100}$/.test(reference)) return res.status(400).json({ message: "Invalid payment reference." });
+  const identifier = typeof req.params.reference === "string" ? req.params.reference : "";
+  if (!/^[A-Za-z0-9._=-]{1,128}$/.test(identifier)) return res.status(400).json({ message: "Invalid payment reference or checkout ID." });
+
   try {
-    const payment = await PaymentTransaction.findOne({ reference, user: req.user.userId });
+    const payment = await PaymentTransaction.findOne({
+      user: req.user.userId,
+      $or: [{ reference: identifier }, { providerCheckoutId: identifier }],
+    });
     if (!payment) return res.status(404).json({ message: "Payment not found for this account." });
     if (payment.status === "success" && payment.entitlementAppliedAt) {
-      return res.json({ status: "success", payment: { reference: payment.reference, plan: payment.plan, billingInterval: payment.billingInterval, amountKobo: payment.amountKobo, currency: payment.currency, paidAt: payment.paidAt }, subscription: await UserSubscription.findOne({ user: req.user.userId }).lean() });
+      return res.json({
+        status: "success",
+        payment: paymentSummary(payment),
+        subscription: await UserSubscription.findOne({ user: req.user.userId }).lean(),
+      });
     }
-    if (payment.status !== "pending") {
-      const cancelled = payment.status === "failed" && /abandon|cancel/i.test(payment.failureReason || "");
+    if (payment.provider !== "bachs") return res.status(409).json({ status: "review", message: "Only Bachs payment checkouts can be verified by this endpoint." });
+    if (payment.status !== "pending" || !payment.providerCheckoutId) {
+      const cancelled = payment.status === "failed" && /abandon|cancel|expir/i.test(payment.failureReason || "");
       return res.status(409).json({ status: cancelled ? "cancelled" : payment.status, message: payment.failureReason || "This payment cannot be verified." });
     }
+
     const user = await User.findById(req.user.userId).select("email accountStatus").lean();
     if (!user || user.accountStatus === "suspended") return res.status(403).json({ message: "This account cannot verify a payment." });
-    const charge = await verifyTransaction(reference);
-    if (charge.reference !== reference) return res.status(409).json({ status: "review", message: "Paystack returned a different reference." });
-    if (charge.status !== "success") {
-      if (charge.status === "failed" || charge.status === "abandoned") {
-        payment.status = "failed";
-        payment.failureReason = charge.gateway_response || charge.status;
-        await payment.save();
-        return res.json({ status: charge.status === "abandoned" ? "cancelled" : "failed", message: charge.status === "abandoned" ? "Checkout was abandoned before payment completed." : "Paystack did not complete this payment." });
-      }
-      return res.json({ status: "pending", message: "Paystack has not confirmed this payment yet." });
+    const checkout = await bachs.getCheckoutSession(payment.providerCheckoutId);
+    if (checkout.checkout_id !== payment.providerCheckoutId) return res.status(409).json({ status: "review", message: "Bachs returned a different checkout." });
+    if (checkout.status === "expired") {
+      return res.json({ status: "pending", message: "The checkout expired, but Bachs may still confirm a payment already in progress." });
     }
-    const result = await activateVerifiedPayment(payment, charge, user, charge.subscription?.subscription_code || "");
+    if (checkout.status === "cancelled") {
+      payment.status = "failed";
+      payment.failureReason = "Bachs did not complete this payment.";
+      await payment.save();
+      return res.json({ status: "cancelled", message: payment.failureReason });
+    }
+    if (checkout.status !== "completed" || checkout.payment_status !== "succeeded") {
+      return res.json({ status: "pending", message: "Bachs has not confirmed this payment yet." });
+    }
+
+    const result = await activateVerifiedPayment(payment, checkout, user);
     return res.json(result);
   } catch (error) {
-    console.error("Paystack verification failed:", error.message);
+    console.error("Bachs payment verification failed:", error.message);
     return res.status(error.status || 502).json({ message: error.status ? error.message : "Unable to verify payment right now. Please retry." });
   }
 });
@@ -223,4 +282,4 @@ router.get("/me", authMiddleware, async (req, res) => {
   }
 });
 
-module.exports = { router, signatureIsValid, processSuccessfulWebhook };
+module.exports = { router, signatureIsValid, processBachsWebhook };

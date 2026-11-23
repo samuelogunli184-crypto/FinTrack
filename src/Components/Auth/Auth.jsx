@@ -20,73 +20,30 @@ const getPasswordChecks = (password) => [
     },
 ];
 
-const getPasswordStrength = (password) => {
+const PasswordStrengthGuide = ({ password, showInvalid }) => {
     const checks = getPasswordChecks(password);
-    const score = checks.filter((check) => check.passed).length;
-
-    let label = "Too short";
-
-    if (password.length > 0) {
-        if (score <= 1) label = "Weak";
-        else if (score === 2 || score === 3) label = "Fair";
-        else if (score === 4) label = "Good";
-        else label = "Strong";
-    }
-
-    return { checks, score, label };
-};
-
-const PasswordStrengthGuide = ({ password }) => {
-    const { checks, score, label } = getPasswordStrength(password);
 
     return (
         <div className="password-strength-guide">
-            <div className="password-strength-top">
-                <span className="password-strength-title">
-                    Password strength
-                </span>
-
-                <span
-                    className={`password-strength-label strength-level-${score}`}
-                    aria-live="polite"
-                >
-                    {password ? label : "Not entered"}
-                </span>
-            </div>
-
-            <div
-                className="password-strength-bars"
-                role="progressbar"
-                aria-label="Password strength"
-                aria-valuemin={0}
-                    aria-valuemax={2}
-                aria-valuenow={score}
-            >
-                {checks.map((check, index) => (
-                    <span
-                        key={check.label}
-                        className={
-                            password && index < score
-                                ? `strength-bar filled strength-level-${score}`
-                                : "strength-bar"
-                        }
-                    />
-                ))}
-            </div>
-
             <p className="password-checklist-heading">Password requirements:</p>
 
             <ul className="password-checklist">
                 {checks.map((check) => (
                     <li
                         key={check.label}
-                        className={check.passed ? "requirement-passed" : ""}
+                        className={
+                            check.passed
+                                ? "requirement-passed"
+                                : showInvalid
+                                  ? "requirement-failed"
+                                  : ""
+                        }
                     >
                         <span
                             className="password-check-icon"
                             aria-hidden="true"
                         >
-                            {check.passed ? "✓" : "○"}
+                            {check.passed ? "✓" : showInvalid ? "✕" : "○"}
                         </span>
                         <span>{check.label}</span>
                     </li>
@@ -122,6 +79,7 @@ const Auth = ({ onLogin }) => {
 
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+    const [passwordTouched, setPasswordTouched] = useState(false);
 
     const [authView, setAuthView] = useState("auth");
     const [resetCode, setResetCode] = useState("");
@@ -165,12 +123,16 @@ const Auth = ({ onLogin }) => {
             ...formData,
             [e.target.name]: e.target.value,
         });
+        if (e.target.name === "password") {
+            setPasswordTouched(true);
+        }
         setError("");
     };
 
     // EXISTING LOGIN AND SIGNUP FLOW
     const handleSubmit = async (e) => {
         e.preventDefault();
+        setPasswordTouched(true);
 
         if (!formData.email || !formData.password) {
             setError("Please fill in all required fields.");
@@ -241,7 +203,7 @@ const Auth = ({ onLogin }) => {
 
                 setSuccessMessage(
                     destination.startsWith("/payment/checkout")
-                        ? "Account created. Connecting you to secure Paystack checkout."
+                        ? "Account created. Connecting you to secure Bachs checkout."
                         : "Account created. Your Free dashboard is ready."
                 );
 
@@ -783,7 +745,6 @@ const Auth = ({ onLogin }) => {
                                     <div className="auth-input-group">
                                         <label>Full name</label>
                                         <div className="input-wrapper">
-                                            <span className="input-icon">◎</span>
                                             <input
                                                 type="text"
                                                 name="name"
@@ -799,7 +760,6 @@ const Auth = ({ onLogin }) => {
                                 <div className="auth-input-group">
                                     <label>Email address</label>
                                     <div className="input-wrapper">
-                                        <span className="input-icon">@</span>
                                         <input
                                             type="email"
                                             name="email"
@@ -831,7 +791,6 @@ const Auth = ({ onLogin }) => {
                                     </div>
 
                                     <div className="input-wrapper">
-                                        <span className="input-icon">••</span>
                                         <input
                                             type={showPassword ? "text" : "password"}
                                             name="password"
@@ -843,6 +802,8 @@ const Auth = ({ onLogin }) => {
                                                     ? "current-password"
                                                     : "new-password"
                                             }
+                                            onBlur={() => setPasswordTouched(true)}
+                                            onInvalid={() => setPasswordTouched(true)}
                                             required
                                         />
                                         <button
@@ -869,6 +830,7 @@ const Auth = ({ onLogin }) => {
                                     {!isLogin && (
                                         <PasswordStrengthGuide
                                             password={formData.password}
+                                            showInvalid={passwordTouched}
                                         />
                                     )}
                                 </div>
@@ -877,7 +839,6 @@ const Auth = ({ onLogin }) => {
                                     <div className="auth-input-group">
                                         <label>Confirm password</label>
                                         <div className="input-wrapper">
-                                            <span className="input-icon">••</span>
                                             <input
                                                 type={
                                                     showConfirmPassword

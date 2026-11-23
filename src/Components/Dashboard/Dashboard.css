@@ -26,7 +26,7 @@
   margin: 0 0 8px;
   color: var(--text-muted);
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: 1.5px;
 }
 
@@ -51,7 +51,7 @@
   padding: 3px 8px;
   border: 1px solid rgba(193, 184, 255, 0.19);
   border-radius: 999px;
-  background: rgba(124, 108, 255, 0.12);
+  background: rgba(99, 102, 241, 0.12);
   color: #d5ceff;
   font-size: 11px;
   font-weight: 600;
@@ -103,9 +103,9 @@
 .summary-card.balance {
   min-height: 164px;
   padding: 23px;
-  border-color: rgba(124, 108, 255, 0.34);
+  border-color: rgba(99, 102, 241, 0.34);
   background:
-    radial-gradient(ellipse at 100% 0%, rgba(124, 108, 255, 0.12), transparent 48%),
+    radial-gradient(ellipse at 100% 0%, rgba(99, 102, 241, 0.12), transparent 48%),
     linear-gradient(135deg, #14131d 0%, var(--bg-card) 62%);
   box-shadow: inset 0 1px 0 rgba(193, 184, 255, 0.06);
 }
@@ -121,7 +121,7 @@
   box-shadow:
     inset 0 1px 0 rgba(193, 184, 255, 0.08),
     0 10px 30px rgba(0, 0, 0, 0.22),
-    0 0 24px rgba(124, 108, 255, 0.07);
+    0 0 24px rgba(99, 102, 241, 0.07);
 }
 
 .summary-card-top {
@@ -190,7 +190,7 @@
   padding: 3px 8px;
   border: 1px solid var(--border-color);
   border-radius: 999px;
-  background: rgba(124, 108, 255, 0.08);
+  background: rgba(99, 102, 241, 0.08);
   line-height: 1.2;
   white-space: nowrap;
 }
@@ -200,14 +200,14 @@
 }
 
 .summary-change.positive .summary-change-value {
-  border-color: rgba(112, 214, 160, 0.16);
-  background: rgba(35, 126, 78, 0.24);
+  border-color: rgba(16, 185, 129, 0.16);
+  background: rgba(16, 185, 129, 0.24);
   color: #9be6b8;
 }
 
 .summary-change.negative .summary-change-value {
-  border-color: rgba(255, 113, 128, 0.18);
-  background: rgba(153, 48, 65, 0.24);
+  border-color: rgba(244, 63, 94, 0.18);
+  background: rgba(244, 63, 94, 0.24);
   color: #ffabb3;
 }
 
@@ -218,14 +218,14 @@
 }
 
 .summary-card.balance .summary-title {
-  color: #c9c0ff;
-  font-weight: 600;
+  color: var(--accent-hover);
+  font-weight: 500;
 }
 
 .summary-card.balance .summary-icon {
-  border-color: rgba(160, 145, 255, 0.2);
-  background: rgba(124, 108, 255, 0.16);
-  color: #b8adff;
+  border-color: color-mix(in srgb, var(--accent-primary) 30%, transparent);
+  background: rgba(99, 102, 241, 0.16);
+  color: var(--accent-hover);
 }
 
 .summary-change p {
@@ -349,11 +349,11 @@
 }
 
 .income-stat > svg {
-  color: #70d6a0;
+  color: #10b981;
 }
 
 .expense-stat > svg {
-  color: #ff7180;
+  color: #f43f5e;
 }
 
 .stat-dot {
@@ -364,11 +364,11 @@
 }
 
 .income-dot {
-  background: #70d6a0;
+  background: #10b981;
 }
 
 .expense-dot {
-  background: #ff7180;
+  background: #f43f5e;
 }
 
 .cashflow-header {
@@ -535,11 +535,11 @@
 }
 
 .income-bar {
-  background: #70d6a0;
+  background: #10b981;
 }
 
 .expense-bar {
-  background: #ff7180;
+  background: #f43f5e;
 }
 
 .bar-group > span {
@@ -621,11 +621,11 @@
   flex-shrink: 0;
   border-radius: 50%;
   background: conic-gradient(
-    var(--accent-primary) 0deg 133deg,
-    #6155cc 133deg 205deg,
-    #463e91 205deg 266deg,
-    #302b5e 266deg 316deg,
-    #202126 316deg 360deg
+    var(--chart-segment-1) 0deg 133deg,
+    var(--chart-segment-2) 133deg 205deg,
+    var(--chart-segment-3) 205deg 266deg,
+    var(--chart-segment-4) 266deg 316deg,
+    var(--chart-segment-5) 316deg 360deg
   );
 }
 
@@ -688,15 +688,15 @@
 }
 
 .category-dot.transport {
-  background: #6155cc;
+  background: var(--chart-segment-2);
 }
 
 .category-dot.shopping {
-  background: #463e91;
+  background: var(--chart-segment-3);
 }
 
 .category-dot.bills {
-  background: #302b5e;
+  background: var(--chart-segment-4);
 }
 
 .category-dot.others {
@@ -758,7 +758,7 @@
   background: var(--surface-active);
   color: var(--accent-primary);
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .account-details {
@@ -811,7 +811,7 @@
 
 .connect-account:hover {
   border-color: var(--accent-primary);
-  background: rgba(124, 108, 255, 0.06);
+  background: rgba(99, 102, 241, 0.06);
 }
 
 .security-note {
@@ -840,9 +840,9 @@
   border: 1px solid #353342;
   border-radius: 20px;
   background: var(--surface-active);
-  color: #9a91ff;
+  color: var(--accent-hover);
   font-size: 9px;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .ai-badge span {
@@ -851,7 +851,7 @@
   flex-shrink: 0;
   border-radius: 50%;
   background: var(--accent-primary);
-  box-shadow: 0 0 8px rgba(124, 108, 255, 0.6);
+  box-shadow: 0 0 8px rgba(99, 102, 241, 0.6);
 }
 
 .insights-list {
@@ -879,11 +879,11 @@
 }
 
 .insight-item.warning .insight-icon {
-  color: #ff7180;
+  color: #f43f5e;
 }
 
 .insight-item.success .insight-icon {
-  color: #70d6a0;
+  color: #10b981;
 }
 
 .insight-content {
@@ -916,7 +916,7 @@
 }
 
 .view-insights:hover {
-  color: #9a91ff;
+  color: var(--accent-hover);
 }
 
 .premium-note {
@@ -964,7 +964,7 @@
 }
 
 .view-all:hover {
-  color: #9a91ff;
+  color: var(--accent-hover);
 }
 
 .transactions-table {
@@ -994,7 +994,7 @@
   min-height: 35px;
   color: #50525a;
   font-size: 9px;
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: 0.7px;
 }
 
@@ -1027,13 +1027,13 @@
 }
 
 .transaction-icon.income {
-  background: rgba(112, 214, 160, 0.08);
-  color: #70d6a0;
+  background: rgba(16, 185, 129, 0.08);
+  color: #10b981;
 }
 
 .transaction-icon.expense {
-  background: rgba(255, 113, 128, 0.07);
-  color: #ff7180;
+  background: rgba(244, 63, 94, 0.07);
+  color: #f43f5e;
 }
 
 .transaction-category,
@@ -1057,11 +1057,11 @@
 }
 
 .transaction-amount.income {
-  color: #70d6a0;
+  color: #10b981;
 }
 
 .transaction-amount.expense {
-  color: #ff7180;
+  color: #f43f5e;
 }
 
 .transaction-amount-full {

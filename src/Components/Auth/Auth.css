@@ -1,5 +1,3 @@
-﻿@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap");
-
 /* =========================
    RESET
 ========================= */
@@ -37,12 +35,12 @@ input {
     background:
         radial-gradient(
             circle at 15% 15%,
-            rgba(124, 108, 255, 0.11),
+            rgba(99, 102, 241, 0.11),
             transparent 28%
         ),
         radial-gradient(
             circle at 85% 85%,
-            rgba(124, 108, 255, 0.07),
+            rgba(99, 102, 241, 0.07),
             transparent 30%
         ),
         var(--bg-primary);
@@ -64,7 +62,7 @@ input {
     width: 500px;
     height: 500px;
     border-radius: 50%;
-    background: rgba(124, 108, 255, 0.06);
+    background: rgba(99, 102, 241, 0.06);
     filter: blur(100px);
     pointer-events: none;
 }
@@ -101,8 +99,8 @@ input {
     background:
         linear-gradient(
             145deg,
-            rgba(124, 108, 255, 0.11),
-            rgba(124, 108, 255, 0.015) 55%,
+            rgba(99, 102, 241, 0.11),
+            rgba(99, 102, 241, 0.015) 55%,
             transparent
         );
     border-right: 1px solid var(--border-color);
@@ -199,7 +197,7 @@ input {
     padding: 0 12px;
     border: 1px solid rgba(160, 145, 255, 0.16);
     border-radius: 10px;
-    background: rgba(124, 108, 255, 0.055);
+    background: rgba(99, 102, 241, 0.055);
     color: #b9b1dc;
     font-size: 12px;
     font-weight: 600;
@@ -210,7 +208,7 @@ input {
 
 .back-home:hover {
     border-color: rgba(160, 145, 255, 0.34);
-    background: rgba(124, 108, 255, 0.12);
+    background: rgba(99, 102, 241, 0.12);
     color: #d1c9ff;
     transform: translateX(-2px);
 }
@@ -348,7 +346,11 @@ input {
 
 .input-wrapper input:focus {
     border-color: var(--accent-primary);
-    box-shadow: 0 0 0 3px rgba(124, 108, 255, 0.08);
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.08);
+}
+
+.auth-signup-form .input-wrapper input {
+    padding-left: 14px;
 }
 
 .input-icon {
@@ -427,11 +429,11 @@ input {
     max-width: 90%;
     padding: 22px 25px;
     background: var(--bg-card);
-    border: 1px solid rgba(112, 214, 160, 0.3);
+    border: 1px solid rgba(16, 185, 129, 0.3);
     border-radius: 14px;
     box-shadow:
         0 25px 70px rgba(0, 0, 0, 0.8),
-        0 0 35px rgba(112, 214, 160, 0.08);
+        0 0 35px rgba(16, 185, 129, 0.08);
     z-index: 9999;
     animation: successPopup 0.35s ease-out;
 }
@@ -464,7 +466,7 @@ input {
 .success-message strong {
     display: block;
     margin-bottom: 5px;
-    color: #70d6a0;
+    color: #10b981;
     font-size: 13px;
     font-weight: 600;
 }
@@ -541,7 +543,7 @@ input {
 .auth-submit:hover {
     background: var(--accent-hover);
     transform: translateY(-1px);
-    box-shadow: 0 8px 25px rgba(124, 108, 255, 0.18);
+    box-shadow: 0 8px 25px rgba(99, 102, 241, 0.18);
 }
 
 .auth-submit:active {
@@ -631,7 +633,7 @@ input {
     background: rgba(11, 12, 15, 0.94);
     box-shadow:
         0 30px 90px rgba(0, 0, 0, 0.48),
-        0 0 60px rgba(124, 108, 255, 0.07);
+        0 0 60px rgba(99, 102, 241, 0.07);
     animation: recoveryCardIn 0.3s ease-out;
 }
 
@@ -739,7 +741,7 @@ input {
 
 .recovery-input-wrapper input:focus {
     border-color: #8170f9;
-    box-shadow: 0 0 0 3px rgba(124, 108, 255, 0.11);
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.11);
 }
 
 .recovery-submit {
@@ -747,12 +749,12 @@ input {
     margin-top: 5px;
     border-radius: 10px;
     background: linear-gradient(105deg, #7868ed, #8d80ff);
-    box-shadow: 0 7px 24px rgba(124, 108, 255, 0.12);
+    box-shadow: 0 7px 24px rgba(99, 102, 241, 0.12);
 }
 
 .recovery-submit:hover {
     background: linear-gradient(105deg, #8575fa, #9b8fff);
-    box-shadow: 0 10px 28px rgba(124, 108, 255, 0.22);
+    box-shadow: 0 10px 28px rgba(99, 102, 241, 0.22);
 }
 
 .recovery-privacy {
@@ -786,7 +788,7 @@ input {
     padding: 12px;
     border: 1px solid rgba(141, 128, 255, 0.16);
     border-radius: 10px;
-    background: rgba(124, 108, 255, 0.055);
+    background: rgba(99, 102, 241, 0.055);
 }
 
 .recovery-email-icon {
@@ -798,7 +800,7 @@ input {
     flex-shrink: 0;
     border: 1px solid rgba(141, 128, 255, 0.17);
     border-radius: 8px;
-    background: rgba(124, 108, 255, 0.1);
+    background: rgba(99, 102, 241, 0.1);
     color: #a99eff;
     font-size: 14px;
 }
@@ -866,7 +868,7 @@ input {
 .recovery-code-cell:focus {
     border-color: #8d80ff;
     background: #100e19;
-    box-shadow: 0 0 0 3px rgba(124, 108, 255, 0.12);
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
 }
 
 .recovery-helper {
@@ -1170,81 +1172,13 @@ input {
 
 
 
-/* Password strength guide — signup and password reset only */
+/* Password requirements guide */
 .password-strength-guide {
     margin-top: 14px;
     padding: 14px;
     border: 1px solid var(--border-color, #272832);
     border-radius: 12px;
-    background: rgba(124, 108, 255, 0.045);
-}
-
-.password-strength-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 10px;
-}
-
-.password-strength-title {
-    color: var(--text-primary, #f5f5f7);
-    font-size: 12px;
-    font-weight: 600;
-}
-
-.password-strength-label {
-    font-size: 11px;
-    font-weight: 600;
-}
-
-.strength-level-0,
-.strength-level-1 {
-    color: #fb7185;
-}
-
-.strength-level-2,
-.strength-level-3 {
-    color: #fbbf24;
-}
-
-.strength-level-4 {
-    color: #a3e635;
-}
-
-.strength-level-5 {
-    color: #4ade80;
-}
-
-.password-strength-bars {
-    display: flex;
-    gap: 5px;
-    margin-bottom: 14px;
-}
-
-.password-strength-bars .strength-bar {
-    flex: 1;
-    height: 4px;
-    border-radius: 10px;
-    background: #30313a;
-    transition: background 0.2s ease;
-}
-
-.password-strength-bars .strength-bar.filled.strength-level-1,
-.password-strength-bars .strength-bar.filled.strength-level-2 {
-    background: #fb7185;
-}
-
-.password-strength-bars .strength-bar.filled.strength-level-3 {
-    background: #fbbf24;
-}
-
-.password-strength-bars .strength-bar.filled.strength-level-4 {
-    background: #a3e635;
-}
-
-.password-strength-bars .strength-bar.filled.strength-level-5 {
-    background: #4ade80;
+    background: rgba(99, 102, 241, 0.045);
 }
 
 .password-checklist-heading {
@@ -1279,16 +1213,31 @@ input {
     justify-content: center;
     width: 15px;
     height: 15px;
+    border-radius: 50%;
     color: #737480;
     font-size: 13px;
+    line-height: 1;
 }
 
 .password-checklist li.requirement-passed {
-    color: #a8e6c3;
+    color: #eeeeee;
 }
 
 .password-checklist li.requirement-passed .password-check-icon {
-    color: #70d6a0;
+    background: #10b981;
+    color: #ffffff;
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.password-checklist li.requirement-failed {
+    color: #d9a1a8;
+}
+
+.password-checklist li.requirement-failed .password-check-icon {
+    background: #fb7185;
+    color: #ffffff;
+    font-size: 9px;
     font-weight: 700;
 }
 
@@ -1299,7 +1248,7 @@ input {
 }
 
 .recovery-match.match {
-    color: #70d6a0;
+    color: #10b981;
 }
 
 /* Keep signup guidance useful without stretching the form vertically. */
@@ -1311,14 +1260,6 @@ input {
 .auth-signup-form .password-strength-guide {
     margin-top: 7px;
     padding: 10px 12px;
-}
-
-.auth-signup-form .password-strength-top {
-    margin-bottom: 7px;
-}
-
-.auth-signup-form .password-strength-bars {
-    margin-bottom: 9px;
 }
 
 .auth-signup-form .password-checklist-heading {

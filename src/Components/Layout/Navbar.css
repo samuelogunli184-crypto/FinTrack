@@ -40,9 +40,9 @@
 }
 
 .navbar-search:focus-within {
-  border-color: rgba(124, 108, 255, 0.68);
+  border-color: rgba(99, 102, 241, 0.68);
   background: var(--bg-primary);
-  box-shadow: 0 0 0 3px rgba(124, 108, 255, 0.1);
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
 }
 
 .navbar-search > svg {
@@ -114,7 +114,7 @@
 
 .notification-button:hover {
   background: var(--surface-hover);
-  border-color: rgba(124, 108, 255, 0.45);
+  border-color: rgba(99, 102, 241, 0.45);
   color: var(--accent-primary);
   transform: translateY(-1px);
 }
@@ -228,7 +228,7 @@
   color: #ffffff;
   font-size: 14px;
   font-weight: 700;
-  box-shadow: 0 4px 14px rgba(124, 108, 255, 0.2);
+  box-shadow: 0 4px 14px rgba(99, 102, 241, 0.2);
 }
 
 .user-info {
@@ -409,7 +409,7 @@
 
   box-shadow:
     0 30px 80px rgba(0, 0, 0, 0.75),
-    0 0 40px rgba(124, 108, 255, 0.08);
+    0 0 40px rgba(99, 102, 241, 0.08);
 
   animation: profileModalIn 0.3s ease-out;
 }
@@ -485,7 +485,7 @@
   font-weight: 700;
 
   box-shadow:
-    0 0 0 5px rgba(124, 108, 255, 0.08);
+    0 0 0 5px rgba(99, 102, 241, 0.08);
 }
 
 .profile-user-info h2 {
@@ -614,7 +614,7 @@
 
   background: transparent;
 
-  color: #ff7180;
+  color: #f43f5e;
 
   font-family: inherit;
   font-size: 13px;
@@ -630,7 +630,7 @@
 }
 
 .profile-logout:hover {
-  background: rgba(255, 113, 128, 0.08);
+  background: rgba(244, 63, 94, 0.08);
   color: #ff8a97;
 }
 
@@ -644,7 +644,7 @@
 
   border-radius: 9px;
 
-  background: rgba(255, 113, 128, 0.06);
+  background: rgba(244, 63, 94, 0.06);
 }
 
 

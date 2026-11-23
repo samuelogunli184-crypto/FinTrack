@@ -1,3 +1,5 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap");
+
 :root {
   --bg: #07080a;
   --surface: #0b0c0f;
@@ -94,9 +96,12 @@ a {
 ========================================= */
 
 .landing-navbar {
-  position: relative;
+  position: fixed;
+  top: 0;
+  left: 0;
   z-index: 50;
   width: 100%;
+  height: 70px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.05);
   background: rgba(7, 8, 10, 0.88);
   backdrop-filter: blur(18px);
@@ -138,9 +143,22 @@ a {
 .home-brand img {
   height: 100px;
 }
-.home-brand .fintrack-logo-horizontal { width: 190px; }
-.home-brand .fintrack-logo img { height: auto; }
-.landing-footer-mark { width: 34px; height: 34px; border-radius: 10px; overflow: hidden; box-shadow: 0 0 25px rgba(124, 108, 255, 0.2); }
+
+.home-brand .fintrack-logo-horizontal {
+  width: 190px;
+}
+
+.home-brand .fintrack-logo img {
+  height: auto;
+}
+
+.landing-footer-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 0 25px rgba(124, 108, 255, 0.2);
+}
 
 .desktop-nav {
   display: flex;
@@ -583,6 +601,39 @@ a {
   font-size: 15px;
   font-weight: 700;
   letter-spacing: -0.3px;
+}
+
+.mobile-feed-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 2px;
+  color: var(--text-muted);
+  font-size: 7px;
+  line-height: 1.2;
+}
+
+.mobile-feed-status i,
+.preview-status i {
+  flex: 0 0 2px;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: var(--income);
+  box-shadow: 0 0 5px rgba(112, 214, 160, 0.6);
+  animation: ledgerPulse 2.4s ease-in-out infinite;
+}
+
+@keyframes ledgerPulse {
+
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+
+  50% {
+    opacity: 1;
+  }
 }
 
 .mobile-profile {
@@ -1031,7 +1082,7 @@ a {
   color: var(--text-primary);
 }
 
-:root[data-theme="light"] .fintrack-landing .mobile-balance-card > strong {
+:root[data-theme="light"] .fintrack-landing .mobile-balance-card>strong {
   color: var(--text-primary);
 }
 
@@ -1450,9 +1501,33 @@ a {
   align-items: center;
 }
 
+.feature-meta {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
 .feature-number {
   color: var(--text-muted);
   font-size: 11px;
+}
+
+.preview-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-muted);
+  font-size: 8px;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .mobile-feed-status i,
+  .preview-status i {
+    animation: none;
+  }
 }
 
 .feature-icon {
@@ -1603,11 +1678,6 @@ a {
 }
 
 .business-points>div {
-  display: grid;
-  grid-template-columns: 35px minmax(0, 1fr);
-
-  gap: 15px;
-
   padding: 17px 0;
 
   border-top: 1px solid var(--border);
@@ -1806,6 +1876,7 @@ a {
 .connected-status {
   color: var(--income) !important;
   white-space: nowrap;
+  font-weight: 600;
 }
 
 .bank-total {
@@ -1855,7 +1926,7 @@ a {
   background: var(--surface-hover);
   color: var(--text);
 
-  font-size: 10px;
+  font-size: 15px;
   font-weight: 700;
 }
 
@@ -2555,6 +2626,11 @@ a {
   min-width: 0;
 }
 
+.footer-brand .brand img {
+  width: 120px;
+  height: 30px;
+}
+
 .footer-brand p {
   max-width: 260px;
 
@@ -2743,8 +2819,8 @@ a {
     gap: 14px;
   }
 
-  .nav-actions > .login-link,
-  .nav-actions > .nav-cta {
+  .nav-actions>.login-link,
+  .nav-actions>.nav-cta {
     display: none;
   }
 
@@ -2840,7 +2916,7 @@ a {
   }
 
   .brand img {
-    height: 90px;
+    height: 10px;
   }
 
   .brand-mark {
@@ -3473,48 +3549,153 @@ a {
 }
 
 /* Compact landing page proportions */
-.landing-container { width: min(1120px, calc(100% - 48px)); }
-.nav-inner { min-height: 70px; }
-.home-brand .fintrack-logo-horizontal { width: 172px; }
-.hero-section { padding: clamp(62px, 7vw, 92px) 0 clamp(66px, 7vw, 90px); }
-.hero-grid { gap: clamp(36px, 4.5vw, 62px); }
-.hero-content h1 { font-size: clamp(42px, 4.8vw, 64px); line-height: 1.02; }
-.hero-description { max-width: 470px; font-size: 16px; }
-.hero-dashboard-wrapper { min-height: 600px; }
+.fintrack-landing {
+  padding-top: 70px;
+}
+
+.landing-container {
+  width: min(1120px, calc(100% - 48px));
+}
+
+.nav-inner {
+  min-height: 70px;
+}
+
+.home-brand .fintrack-logo-horizontal {
+  width: 150px;
+}
+
+main section[id] {
+  scroll-margin-top: 86px;
+}
+
+.hero-section {
+  padding: clamp(62px, 7vw, 92px) 0 clamp(66px, 7vw, 90px);
+}
+
+.hero-grid {
+  gap: clamp(36px, 4.5vw, 62px);
+}
+
+.hero-content h1 {
+  font-size: clamp(42px, 4.8vw, 64px);
+  line-height: 1.02;
+}
+
+.hero-description {
+  max-width: 470px;
+  font-size: 16px;
+}
+
+.hero-dashboard-wrapper {
+  min-height: 600px;
+}
+
 .section-heading h2,
 .business-content h2,
 .bank-content h2,
 .security-grid h2,
 .cta-content h2,
-.ai-content h2 { font-size: clamp(32px, 3.6vw, 48px); }
+.ai-content h2 {
+  font-size: clamp(32px, 3.6vw, 48px);
+}
+
 .problem-section,
 .business-section,
-.security-section { padding-block: 88px; }
+.security-section {
+  padding-block: 88px;
+}
+
 .features-section,
 .bank-section,
 .steps-section,
-.ai-section { padding-block: 94px; }
-.feature-card { min-height: 330px; padding: 25px; }
-.pricing-section { padding-block: 88px; }
-.cta-section { padding-block: clamp(78px, 8vw, 110px); }
-.footer-grid { padding-block: 52px; }
+.ai-section {
+  padding-block: 94px;
+}
+
+.feature-card {
+  min-height: 330px;
+  padding: 25px;
+}
+
+.pricing-section {
+  padding-block: 88px;
+}
+
+.cta-section {
+  padding-block: clamp(78px, 8vw, 110px);
+}
+
+.footer-grid {
+  padding-block: 52px;
+}
 
 @media (max-width: 1050px) {
-  .hero-dashboard-wrapper { min-height: 560px; }
+  .hero-dashboard-wrapper {
+    min-height: 560px;
+  }
 }
 
 @media (max-width: 600px) {
-  .landing-container { width: calc(100% - 32px); }
-  .nav-inner { min-height: 62px; }
-  .home-brand .fintrack-logo-horizontal { width: 150px; }
-  .hero-section { padding: 52px 0 60px; }
-  .hero-grid { gap: 36px; }
-  .hero-content h1 { font-size: clamp(35px, 10vw, 48px); line-height: 1.04; letter-spacing: -2px; }
-  .hero-description { max-width: 38ch; margin-top: 16px; font-size: 14px; line-height: 1.65; }
-  .hero-buttons { margin-top: 21px; gap: 10px; }
+  .fintrack-landing {
+    padding-top: 62px;
+  }
+
+  .landing-navbar {
+    height: 62px;
+  }
+
+  .landing-container {
+    width: calc(100% - 32px);
+  }
+
+  .nav-inner {
+    min-height: 62px;
+  }
+
+  .home-brand .fintrack-logo-horizontal {
+    width: 132px;
+  }
+
+  main section[id] {
+    scroll-margin-top: 78px;
+  }
+
+  .hero-section {
+    padding: 52px 0 60px;
+  }
+
+  .hero-grid {
+    gap: 36px;
+  }
+
+  .hero-content h1 {
+    font-size: clamp(35px, 10vw, 48px);
+    line-height: 1.04;
+    letter-spacing: -2px;
+  }
+
+  .hero-description {
+    max-width: 38ch;
+    margin-top: 16px;
+    font-size: 14px;
+    line-height: 1.65;
+  }
+
+  .hero-buttons {
+    margin-top: 21px;
+    gap: 10px;
+  }
+
   .hero-buttons .primary-button,
-  .hero-buttons .secondary-button { min-height: 44px; }
-  .hero-trust { margin-top: 21px; }
+  .hero-buttons .secondary-button {
+    min-height: 44px;
+  }
+
+  .hero-trust {
+    margin-top: 21px;
+  }
+
   .problem-section,
   .business-section,
   .security-section,
@@ -3522,15 +3703,2370 @@ a {
   .bank-section,
   .steps-section,
   .ai-section,
-  .pricing-section { padding-block: 66px; }
+  .pricing-section {
+    padding-block: 66px;
+  }
+
   .section-heading h2,
   .business-content h2,
   .bank-content h2,
   .security-grid h2,
   .cta-content h2,
-  .ai-content h2 { font-size: clamp(29px, 8vw, 36px); line-height: 1.08; letter-spacing: -1.5px; }
-  .centered > p { margin-top: 14px; font-size: 14px; }
-  .feature-grid { margin-top: 34px; }
-  .feature-card { min-height: auto; padding: 20px; }
-  .cta-section { padding-block: 72px; }
+  .ai-content h2 {
+    font-size: clamp(29px, 8vw, 36px);
+    line-height: 1.08;
+    letter-spacing: -1.5px;
+  }
+
+  .centered>p {
+    margin-top: 14px;
+    font-size: 14px;
+  }
+
+  .feature-grid {
+    margin-top: 34px;
+  }
+
+  .feature-card {
+    min-height: auto;
+    padding: 20px;
+  }
+
+  .cta-section {
+    padding-block: 72px;
+  }
+}
+
+/* =========================================================
+   FINTRACK FEATURES SECTION
+   Updated feature cards, dashboard previews and AI showcase
+   ========================================================= */
+
+.fintrack-landing .features-section {
+  position: relative;
+  isolation: isolate;
+  padding: 112px 0 96px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 5%, rgba(124, 108, 255, 0.075), transparent 42%),
+    var(--bg);
+}
+
+.fintrack-landing .features-section::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 380px;
+  left: -260px;
+  width: 520px;
+  height: 520px;
+  border-radius: 50%;
+  background: rgba(124, 108, 255, 0.055);
+  filter: blur(110px);
+  pointer-events: none;
+}
+
+.fintrack-landing .features-heading {
+  max-width: 760px;
+  margin-inline: auto;
+}
+
+.fintrack-landing .features-heading h2 {
+  max-width: 720px;
+  margin-inline: auto;
+  letter-spacing: -2px;
+}
+
+.fintrack-landing .features-heading h2 span {
+  color: var(--primary);
+}
+
+.fintrack-landing .features-heading>p {
+  max-width: 610px;
+  margin: 17px auto 0;
+  color: var(--text-soft);
+  font-size: 16px;
+  line-height: 1.75;
+}
+
+.fintrack-landing .feature-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 17px;
+  margin-top: 52px;
+}
+
+.fintrack-landing .feature-card {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  padding: 14px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.025), transparent 42%), var(--card);
+  transition: border-color 0.25s ease, transform 0.25s ease;
+}
+
+.fintrack-landing .feature-card:hover {
+  border-color: rgba(124, 108, 255, 0.38);
+  transform: translateY(-3px);
+}
+
+.fintrack-landing .feature-preview {
+  min-width: 0;
+  min-height: 290px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  border-radius: 11px;
+  background: #0b0c10;
+}
+
+.fintrack-landing .preview-window-bar {
+  height: 36px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+  padding: 0 11px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  background: #101116;
+}
+
+.fintrack-landing .preview-window-dots {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.fintrack-landing .preview-window-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #42434b;
+}
+
+.fintrack-landing .preview-window-dots i:first-child {
+  background: #d87979;
+}
+
+.fintrack-landing .preview-window-dots i:nth-child(2) {
+  background: #c9a76c;
+}
+
+.fintrack-landing .preview-window-dots i:nth-child(3) {
+  background: #70b98e;
+}
+
+.fintrack-landing .preview-window-bar>span:nth-child(2) {
+  color: #858793;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+.fintrack-landing .preview-window-menu {
+  justify-self: end;
+  color: #777986;
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+
+.fintrack-landing .transaction-preview-content,
+.fintrack-landing .spending-preview-content,
+.fintrack-landing .overview-preview-content {
+  padding: 16px 13px 14px;
+}
+
+.fintrack-landing .preview-balance-row,
+.fintrack-landing .spending-preview-heading,
+.fintrack-landing .overview-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.fintrack-landing .preview-balance-row>div,
+.fintrack-landing .spending-preview-heading>div,
+.fintrack-landing .overview-top>div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.fintrack-landing .preview-balance-row small,
+.fintrack-landing .spending-preview-heading small,
+.fintrack-landing .overview-top small {
+  color: #858793;
+  font-size: 10px;
+}
+
+.fintrack-landing .preview-balance-row strong,
+.fintrack-landing .spending-preview-heading strong,
+.fintrack-landing .overview-top strong {
+  color: #f1f1f4;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.fintrack-landing .preview-filter,
+.fintrack-landing .preview-period {
+  padding: 5px 7px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 5px;
+  color: #a5a6b0;
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+.fintrack-landing .preview-transaction-list {
+  margin-top: 14px;
+}
+
+.fintrack-landing .preview-transaction {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.055);
+}
+
+.fintrack-landing .transaction-avatar {
+  width: 27px;
+  height: 27px;
+  flex: 0 0 27px;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.fintrack-landing .income-avatar {
+  color: #83d9aa;
+  background: rgba(112, 214, 160, 0.1);
+}
+
+.fintrack-landing .expense-avatar {
+  color: #e99aa2;
+  background: rgba(255, 113, 128, 0.1);
+}
+
+.fintrack-landing .preview-transaction-info {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.fintrack-landing .preview-transaction-info strong {
+  overflow: hidden;
+  color: #e6e6eb;
+  font-size: 11px;
+  font-weight: 550;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fintrack-landing .preview-transaction-info small {
+  color: #777986;
+  font-size: 9px;
+}
+
+.fintrack-landing .preview-transaction>b {
+  flex: 0 0 auto;
+  font-size: 10px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.fintrack-landing .spending-total {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.fintrack-landing .spending-total span {
+  color: #858793;
+  font-size: 10px;
+}
+
+.fintrack-landing .spending-total strong {
+  color: #f4f4f6;
+  font-size: 21px;
+  letter-spacing: -0.7px;
+}
+
+.fintrack-landing .spending-category-list {
+  display: grid;
+  gap: 13px;
+  margin-top: 16px;
+}
+
+.fintrack-landing .spending-category-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.fintrack-landing .spending-category-label>span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #b7b8c1;
+  font-size: 10px;
+}
+
+.fintrack-landing .spending-category-label strong {
+  color: #e6e6eb;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.fintrack-landing .category-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.fintrack-landing .food-dot {
+  background: #9b8dff;
+}
+
+.fintrack-landing .transport-dot {
+  background: #6fc6bd;
+}
+
+.fintrack-landing .shopping-dot {
+  background: #d4a66d;
+}
+
+.fintrack-landing .bills-dot {
+  background: #d77d91;
+}
+
+.fintrack-landing .spending-track {
+  height: 5px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: #202129;
+}
+
+.fintrack-landing .spending-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+}
+
+.fintrack-landing .food-bar {
+  width: 27%;
+  background: #9b8dff;
+}
+
+.fintrack-landing .transport-bar {
+  width: 15%;
+  background: #6fc6bd;
+}
+
+.fintrack-landing .shopping-bar {
+  width: 21%;
+  background: #d4a66d;
+}
+
+.fintrack-landing .bills-bar {
+  width: 37%;
+  background: #d77d91;
+}
+
+.fintrack-landing .overview-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #8e91a0;
+  font-size: 9px;
+}
+
+.fintrack-landing .overview-status i,
+.fintrack-landing .ai-interface-status i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--income);
+}
+
+.fintrack-landing .overview-balance {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 17px;
+  padding: 13px;
+  border: 1px solid rgba(124, 108, 255, 0.18);
+  border-radius: 8px;
+  background: radial-gradient(circle at 100% 0%, rgba(124, 108, 255, 0.12), transparent 55%), #111218;
+}
+
+.fintrack-landing .overview-balance small {
+  color: #8b8d99;
+  font-size: 9px;
+}
+
+.fintrack-landing .overview-balance strong {
+  color: #f4f4f6;
+  font-size: 20px;
+  letter-spacing: -0.7px;
+}
+
+.fintrack-landing .overview-balance>span {
+  color: #777986;
+  font-size: 9px;
+}
+
+.fintrack-landing .overview-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 9px;
+}
+
+.fintrack-landing .overview-stat {
+  min-width: 0;
+  padding: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 7px;
+  background: #101116;
+}
+
+.fintrack-landing .overview-stat>span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 6px;
+  color: #858793;
+  font-size: 9px;
+}
+
+.fintrack-landing .overview-stat svg {
+  width: 12px;
+  height: 12px;
+}
+
+.fintrack-landing .income-stat svg {
+  color: var(--income);
+}
+
+.fintrack-landing .expense-stat svg {
+  color: var(--expense);
+}
+
+.fintrack-landing .overview-stat strong {
+  display: block;
+  overflow: hidden;
+  color: #e9e9ed;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fintrack-landing .overview-chart {
+  margin-top: 13px;
+  padding: 10px 9px 7px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 7px;
+  background: #101116;
+}
+
+.fintrack-landing .overview-chart-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.fintrack-landing .overview-chart-heading strong {
+  color: #c8c9d0;
+  font-size: 9px;
+}
+
+.fintrack-landing .overview-chart-heading span {
+  color: #777986;
+  font-size: 8px;
+}
+
+.fintrack-landing .overview-chart-bars {
+  height: 58px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 5px;
+  margin-top: 9px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  background: repeating-linear-gradient(to bottom, transparent 0, transparent 18px, rgba(255, 255, 255, 0.035) 19px);
+}
+
+.fintrack-landing .overview-chart-bars span {
+  flex: 1;
+  min-width: 3px;
+  border-radius: 3px 3px 0 0;
+  background: linear-gradient(to top, rgba(124, 108, 255, 0.32), #887aff);
+}
+
+.fintrack-landing .overview-chart-labels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 5px;
+  color: #777986;
+  font-size: 7px;
+}
+
+.fintrack-landing .feature-card-copy {
+  padding: 20px 10px 10px;
+}
+
+.fintrack-landing .feature-card-index {
+  display: inline-block;
+  color: #9990ff;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.15px;
+}
+
+.fintrack-landing .feature-card-copy h3 {
+  margin-top: 11px;
+  color: var(--text);
+  font-size: 22px;
+  line-height: 1.25;
+  letter-spacing: -0.55px;
+}
+
+.fintrack-landing .feature-card-copy p {
+  margin-top: 9px;
+  color: var(--text-soft);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+/* AI assistant showcase */
+.fintrack-landing .features-ai-showcase {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: clamp(35px, 6vw, 78px);
+  margin-top: 76px;
+  padding: clamp(28px, 5vw, 58px);
+  overflow: hidden;
+  border: 1px solid rgba(124, 108, 255, 0.2);
+  border-radius: 17px;
+  background: linear-gradient(120deg, rgba(124, 108, 255, 0.075), transparent 55%), #0d0e13;
+}
+
+.fintrack-landing .features-ai-glow {
+  position: absolute;
+  top: -190px;
+  left: 20%;
+  width: 390px;
+  height: 390px;
+  border-radius: 50%;
+  background: rgba(124, 108, 255, 0.11);
+  filter: blur(100px);
+  pointer-events: none;
+}
+
+.fintrack-landing .features-ai-content,
+.fintrack-landing .features-ai-interface {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+}
+
+.fintrack-landing .features-ai-content h2 {
+  max-width: 520px;
+  margin-top: 17px;
+  color: var(--text);
+  font-size: clamp(30px, 3.4vw, 43px);
+  line-height: 1.12;
+  letter-spacing: -1.7px;
+}
+
+.fintrack-landing .features-ai-content h2 span {
+  color: var(--primary);
+}
+
+.fintrack-landing .features-ai-content>p {
+  max-width: 470px;
+  margin-top: 17px;
+  color: var(--text-soft);
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.fintrack-landing .features-ai-points {
+  display: grid;
+  gap: 12px;
+  margin-top: 26px;
+}
+
+.fintrack-landing .features-ai-points>div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.fintrack-landing .features-ai-points>div>span {
+  color: #9389ff;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+}
+
+.fintrack-landing .features-ai-points p {
+  color: #c4c5cd;
+  font-size: 14px;
+}
+
+.fintrack-landing .features-ai-interface {
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 12px;
+  background: #101116;
+  box-shadow: 0 24px 65px rgba(0, 0, 0, 0.3);
+}
+
+.fintrack-landing .ai-interface-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 17px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.fintrack-landing .ai-interface-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.fintrack-landing .ai-interface-mark {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(124, 108, 255, 0.24);
+  border-radius: 8px;
+  background: rgba(124, 108, 255, 0.12);
+  color: #a79fff;
+}
+
+.fintrack-landing .ai-interface-mark svg {
+  width: 17px;
+  height: 17px;
+}
+
+.fintrack-landing .ai-interface-brand>div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.fintrack-landing .ai-interface-brand strong {
+  color: #e8e8ed;
+  font-size: 13px;
+}
+
+.fintrack-landing .ai-interface-brand small {
+  color: #777986;
+  font-size: 10px;
+}
+
+.fintrack-landing .ai-interface-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #8d909b;
+  font-size: 10px;
+}
+
+.fintrack-landing .ai-interface-body {
+  display: grid;
+  gap: 17px;
+  padding: 20px 17px;
+}
+
+.fintrack-landing .ai-message {
+  max-width: 86%;
+  justify-self: end;
+  padding: 11px 13px;
+  border: 1px solid rgba(124, 108, 255, 0.2);
+  border-radius: 9px 9px 2px 9px;
+  background: rgba(124, 108, 255, 0.1);
+  color: #e5e2ff;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.fintrack-landing .ai-response {
+  padding: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 9px;
+  background: #0c0d11;
+}
+
+.fintrack-landing .ai-response-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.fintrack-landing .ai-response-icon {
+  width: 23px;
+  height: 23px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  background: rgba(124, 108, 255, 0.12);
+  color: #a79fff;
+}
+
+.fintrack-landing .ai-response-icon svg {
+  width: 14px;
+  height: 14px;
+}
+
+.fintrack-landing .ai-response-heading strong {
+  color: #d9d9e0;
+  font-size: 11px;
+}
+
+.fintrack-landing .ai-response>p {
+  color: #b7b8c2;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.fintrack-landing .ai-response>p strong {
+  color: #f0efff;
+}
+
+.fintrack-landing .ai-response-insight {
+  margin: 13px 0;
+  padding: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 7px;
+  background: #111218;
+}
+
+.fintrack-landing .ai-response-insight>div:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.fintrack-landing .ai-response-insight>div:first-child span {
+  color: #9c9eaa;
+  font-size: 11px;
+}
+
+.fintrack-landing .ai-response-insight>div:first-child strong {
+  color: #e9e8f5;
+  font-size: 12px;
+}
+
+.fintrack-landing .ai-insight-track {
+  height: 5px;
+  margin-top: 9px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: #252530;
+}
+
+.fintrack-landing .ai-insight-track span {
+  display: block;
+  width: 27.2%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--primary);
+}
+
+.fintrack-landing .ai-response-insight small {
+  display: block;
+  margin-top: 7px;
+  color: #737582;
+  font-size: 9px;
+}
+
+.fintrack-landing .ai-response .ai-response-note {
+  color: #777986;
+  font-size: 11px;
+}
+
+.fintrack-landing .ai-interface-input {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 14px 14px;
+  padding: 8px 9px 8px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 7px;
+  background: #0b0c10;
+}
+
+.fintrack-landing .ai-interface-input>span {
+  color: #777986;
+  font-size: 11px;
+}
+
+.fintrack-landing .ai-interface-input button {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 5px;
+  background: var(--primary);
+  color: #fff;
+  opacity: 0.65;
+  cursor: default;
+}
+
+.fintrack-landing .ai-interface-input button svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* Closing action below the showcase */
+.fintrack-landing .features-closing {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  margin-top: 52px;
+  padding: 28px 30px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.018);
+}
+
+.fintrack-landing .features-closing h3 {
+  margin-top: 9px;
+  color: var(--text);
+  font-size: 21px;
+  letter-spacing: -0.6px;
+}
+
+.fintrack-landing .features-closing p {
+  max-width: 550px;
+  margin-top: 7px;
+  color: var(--text-soft);
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.fintrack-landing .features-closing .primary-button {
+  flex: 0 0 auto;
+  min-height: 43px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+/* Tablet */
+@media (max-width: 1000px) {
+  .fintrack-landing .feature-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .fintrack-landing .feature-card:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .fintrack-landing .feature-card:last-child .feature-preview {
+    min-height: 310px;
+  }
+
+  .fintrack-landing .features-ai-showcase {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+
+  .fintrack-landing .features-ai-content>p {
+    max-width: 650px;
+  }
+}
+
+@media (max-width: 650px) {
+  .fintrack-landing .features-section {
+    padding: 68px 0 62px;
+  }
+
+  .fintrack-landing .features-heading h2 {
+    font-size: clamp(29px, 8vw, 37px);
+    line-height: 1.1;
+    letter-spacing: -1.4px;
+  }
+
+  .fintrack-landing .features-heading>p {
+    margin-top: 12px;
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  .fintrack-landing .feature-grid {
+    grid-template-columns: 1fr;
+    gap: 13px;
+    margin-top: 30px;
+  }
+
+  .fintrack-landing .feature-card,
+  .fintrack-landing .feature-card:last-child {
+    grid-column: auto;
+    padding: 11px;
+  }
+
+  .fintrack-landing .feature-preview,
+  .fintrack-landing .feature-card:last-child .feature-preview {
+    min-height: 270px;
+  }
+
+  .fintrack-landing .feature-card-copy {
+    padding: 17px 8px 9px;
+  }
+
+  .fintrack-landing .feature-card-copy h3 {
+    margin-top: 8px;
+    font-size: 20px;
+  }
+
+  .fintrack-landing .feature-card-copy p {
+    font-size: 14px;
+  }
+
+  .fintrack-landing .features-ai-showcase {
+    gap: 25px;
+    margin-top: 42px;
+    padding: 23px 16px;
+    border-radius: 12px;
+  }
+
+  .fintrack-landing .features-ai-content h2 {
+    margin-top: 12px;
+    font-size: clamp(28px, 8vw, 35px);
+    letter-spacing: -1.2px;
+  }
+
+  .fintrack-landing .features-ai-content>p {
+    margin-top: 12px;
+    font-size: 14px;
+  }
+
+  .fintrack-landing .features-ai-points {
+    gap: 10px;
+    margin-top: 19px;
+  }
+
+  .fintrack-landing .features-ai-points p {
+    font-size: 13px;
+  }
+
+  .fintrack-landing .ai-interface-header {
+    padding: 12px;
+  }
+
+  .fintrack-landing .ai-interface-body {
+    gap: 13px;
+    padding: 14px 11px;
+  }
+
+  .fintrack-landing .ai-response {
+    padding: 11px;
+  }
+
+  .fintrack-landing .features-closing {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 18px;
+    margin-top: 30px;
+    padding: 21px 17px;
+  }
+
+  .fintrack-landing .features-closing h3 {
+    font-size: 19px;
+  }
+
+  .fintrack-landing .features-closing p {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 380px) {
+  .fintrack-landing .preview-transaction>b {
+    font-size: 9px;
+  }
+
+  .fintrack-landing .transaction-preview-content,
+  .fintrack-landing .spending-preview-content,
+  .fintrack-landing .overview-preview-content {
+    padding-inline: 10px;
+  }
+
+  .fintrack-landing .features-closing .primary-button {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fintrack-landing .feature-card {
+    transition: none;
+  }
+
+  .fintrack-landing .feature-card:hover {
+    transform: none;
+  }
+}
+
+/* Landing page typography and spacing system */
+.fintrack-landing {
+  --landing-font-display: "Space Grotesk", "Segoe UI", sans-serif;
+  --landing-font-body: "DM Sans", "Segoe UI", sans-serif;
+  --landing-section-space: clamp(88px, 8vw, 112px);
+  font-family: var(--landing-font-body);
+}
+
+.fintrack-landing :is(h1, h2, h3, h4) {
+  font-family: var(--landing-font-display);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+}
+
+.fintrack-landing p,
+.fintrack-landing button,
+.fintrack-landing input,
+.fintrack-landing small {
+  font-family: var(--landing-font-body);
+}
+
+.fintrack-landing .hero-section {
+  padding-block: clamp(64px, 7vw, 92px);
+}
+
+.fintrack-landing :is(.problem-section,
+  .features-section,
+  .business-section,
+  .bank-section,
+  .pricing-section,
+  .steps-section,
+  .ai-section,
+  .security-section) {
+  padding-block: var(--landing-section-space);
+}
+
+.fintrack-landing .cta-section {
+  padding-block: clamp(88px, 9vw, 120px);
+}
+
+.fintrack-landing .hero-content h1 {
+  font-size: 36px;
+  line-height: 1.08;
+  letter-spacing: -0.045em;
+}
+
+.fintrack-landing :is(.section-heading h2,
+  .business-content h2,
+  .bank-content h2,
+  .security-grid h2,
+  .cta-content h2,
+  .ai-content h2,
+  .features-heading h2,
+  .features-ai-content h2) {
+  font-size: 24px;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+}
+
+.fintrack-landing :is(.centered > p, .features-heading > p) {
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.fintrack-landing :is(.hero-description,
+  .problem-copy p,
+  .business-content > p,
+  .bank-content > p,
+  .security-grid > div:first-child p,
+  .features-ai-content > p,
+  .cta-content p) {
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.fintrack-landing :is(.feature-card-copy h3,
+  .step h3,
+  .security-card h3,
+  .business-points strong,
+  .bank-features strong,
+  .pricing-card-heading h3) {
+  font-size: 17px;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+
+.fintrack-landing :is(.feature-card-copy p,
+  .step p,
+  .security-card p,
+  .business-points p,
+  .bank-features small) {
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.fintrack-landing .feature-grid {
+  gap: 16px;
+  margin-top: 44px;
+}
+
+.fintrack-landing .feature-card {
+  padding: 16px;
+}
+
+.fintrack-landing .feature-card-copy {
+  padding: 17px 4px 4px;
+}
+
+.fintrack-landing .feature-card-copy h3 {
+  margin-top: 8px;
+}
+
+.fintrack-landing .feature-card-copy p {
+  margin-top: 8px;
+}
+
+.fintrack-landing :is(.transaction-preview-content,
+  .spending-preview-content,
+  .overview-preview-content) {
+  padding: 14px 12px 12px;
+}
+
+.fintrack-landing .preview-transaction {
+  gap: 8px;
+  padding-block: 8px;
+}
+
+.fintrack-landing .preview-transaction-info strong {
+  font-size: 11px;
+}
+
+.fintrack-landing .preview-transaction-info small,
+.fintrack-landing .overview-chart-labels {
+  font-size: 9px;
+}
+
+.fintrack-landing .preview-transaction>b {
+  font-size: 11px;
+}
+
+.fintrack-landing .spending-category-list {
+  gap: 10px;
+  margin-top: 13px;
+}
+
+.fintrack-landing .spending-category-label :is(span, strong) {
+  font-size: 11px;
+}
+
+.fintrack-landing .features-ai-showcase {
+  gap: clamp(28px, 5vw, 60px);
+  margin-top: 64px;
+  padding: clamp(24px, 4vw, 44px);
+}
+
+.fintrack-landing .features-ai-points {
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.fintrack-landing .features-ai-points p {
+  font-size: 14px;
+}
+
+.fintrack-landing .ai-interface-body {
+  gap: 14px;
+  padding: 16px;
+}
+
+.fintrack-landing .ai-message,
+.fintrack-landing .ai-response>p {
+  font-size: 12px;
+}
+
+.fintrack-landing .ai-response {
+  padding: 12px;
+}
+
+.fintrack-landing :is(.mobile-transaction-info strong, .mobile-stat strong) {
+  font-family: var(--landing-font-body);
+}
+
+@media (min-width: 640px) {
+  .fintrack-landing .hero-content h1 {
+    font-size: 48px;
+  }
+
+  .fintrack-landing :is(.section-heading h2,
+    .business-content h2,
+    .bank-content h2,
+    .security-grid h2,
+    .cta-content h2,
+    .ai-content h2,
+    .features-heading h2,
+    .features-ai-content h2) {
+    font-size: 30px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .fintrack-landing .hero-content h1 {
+    font-size: 56px;
+  }
+
+  .fintrack-landing :is(.section-heading h2,
+    .business-content h2,
+    .bank-content h2,
+    .security-grid h2,
+    .cta-content h2,
+    .ai-content h2,
+    .features-heading h2,
+    .features-ai-content h2) {
+    font-size: 32px;
+  }
+}
+
+@media (max-width: 639px) {
+  .fintrack-landing {
+    --landing-section-space: 64px;
+  }
+
+  .fintrack-landing .hero-section {
+    padding-block: 52px 60px;
+  }
+
+  .fintrack-landing .feature-grid {
+    gap: 12px;
+    margin-top: 30px;
+  }
+
+  .fintrack-landing .feature-card {
+    padding: 14px;
+  }
+
+  .fintrack-landing .features-ai-showcase {
+    gap: 22px;
+    margin-top: 42px;
+    padding: 20px 16px;
+  }
+
+  .fintrack-landing .features-ai-content h2 {
+    font-size: 26px;
+  }
+
+  .fintrack-landing :is(.hero-description, .features-ai-content > p) {
+    font-size: 15px;
+  }
+
+  .fintrack-landing .feature-card-copy p {
+    font-size: 14px;
+  }
+}
+
+
+/* =========================================================
+   FEATURES SHOWCASE (ledger list + phone preview)
+   Paste this block at the very bottom of LandingPage.css.
+   It reuses the hero phone styles and only adds fs- classes.
+========================================================= */
+
+.fintrack-landing .fs-section {
+  padding-block: var(--landing-section-space, 104px);
+  border-top: 1px solid var(--border);
+}
+
+/* ---------- Heading ---------- */
+.fintrack-landing .fs-head {
+  max-width: 600px;
+  margin-bottom: 48px;
+}
+
+.fintrack-landing .fs-head h2 {
+  color: var(--text);
+  font-size: clamp(28px, 3.4vw, 38px);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+}
+
+/* Accountants' double underline, used as the one decorative device */
+.fintrack-landing .fs-double-rule {
+  display: block;
+  width: 64px;
+  height: 3px;
+  margin: 16px 0;
+  border-top: 1px solid var(--primary);
+  border-bottom: 1px solid var(--primary);
+}
+
+.fintrack-landing .fs-head p {
+  color: var(--text-soft);
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+/* ---------- Layout ---------- */
+.fintrack-landing .fs-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(28px, 5vw, 64px);
+  align-items: start;
+}
+
+/* ---------- Ledger list ---------- */
+.fintrack-landing .fs-list {
+  list-style: none;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.fintrack-landing .fs-row {
+  display: block;
+  width: 100%;
+  padding: 18px 16px;
+  border: 0;
+  border-top: 1px solid var(--border-light);
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-soft);
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.fintrack-landing .fs-row:hover {
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.fintrack-landing .fs-row:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
+.fintrack-landing .fs-row-name {
+  display: block;
+  color: #e6e7ee;
+  font-family: var(--landing-font-display);
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.fintrack-landing .fs-row-summary {
+  display: block;
+  margin-top: 4px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.fintrack-landing .fs-row.is-active {
+  padding-left: 13px;
+  border-left: 3px solid var(--primary);
+  background: var(--card);
+}
+
+.fintrack-landing .fs-row.is-active .fs-row-name {
+  color: var(--text);
+}
+
+/* Opened row: description and key points */
+.fintrack-landing .fs-detail {
+  padding: 0 16px 22px 13px;
+  border-left: 3px solid var(--primary);
+  background: var(--card);
+}
+
+.fintrack-landing .fs-detail p {
+  color: #d5d7e0;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.fintrack-landing .fs-detail ul {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+  list-style: none;
+}
+
+.fintrack-landing .fs-detail li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--text-soft);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.fintrack-landing .fs-detail li svg {
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  margin-top: 3px;
+  color: var(--income);
+}
+
+/* ---------- Stage: ruled ledger paper behind the phone ---------- */
+.fintrack-landing .fs-stage {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+  padding: 52px 20px 36px;
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.fintrack-landing .fs-rules {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Margin line takes the site accent */
+.fintrack-landing .fs-rules line:last-child {
+  stroke: rgba(124, 108, 255, 0.5);
+}
+
+.fintrack-landing .fs-tags {
+  position: absolute;
+  z-index: 2;
+  top: 14px;
+  right: 14px;
+  display: flex;
+  gap: 6px;
+}
+
+.fintrack-landing .fs-tag {
+  padding: 3px 8px;
+  border: 1px solid var(--border-light);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--text-soft);
+  font-size: 12px;
+}
+
+.fintrack-landing .fs-phone {
+  position: relative;
+  z-index: 1;
+}
+
+.fintrack-landing .fs-phone .phone-screen {
+  animation: fsScreenIn 0.25s ease;
+}
+
+@keyframes fsScreenIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---------- Phone screen pieces that the hero does not have ---------- */
+.fintrack-landing .mobile-transaction>b.neutral-text {
+  color: var(--text-soft);
+}
+
+.fintrack-landing .fs-add-row {
+  margin-top: 8px;
+  padding: 9px;
+  border: 1px dashed var(--border-light);
+  border-radius: 9px;
+  color: var(--text-soft);
+  font-size: 9px;
+  text-align: center;
+}
+
+.fintrack-landing .fs-chat {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.fintrack-landing .fs-msg {
+  padding: 10px 12px;
+  font-size: 9px;
+  line-height: 1.6;
+}
+
+.fintrack-landing .fs-msg-user {
+  justify-self: end;
+  max-width: 88%;
+  border: 1px solid rgba(124, 108, 255, 0.28);
+  border-radius: 10px 10px 3px 10px;
+  background: var(--primary-soft);
+  color: #e5e2ff;
+}
+
+.fintrack-landing .fs-msg-ai {
+  max-width: 94%;
+  border: 1px solid var(--border);
+  border-radius: 10px 10px 10px 3px;
+  background: var(--card);
+  color: var(--text-soft);
+}
+
+.fintrack-landing .fs-track {
+  height: 5px;
+  margin-top: 8px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #252530;
+}
+
+.fintrack-landing .fs-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--primary);
+}
+
+.fintrack-landing .fs-input {
+  position: relative;
+  z-index: 2;
+  margin-top: 14px;
+  padding: 11px 12px;
+  border: 1px solid var(--border-light);
+  border-radius: 10px;
+  color: var(--text-muted);
+  font-size: 9px;
+}
+
+.fintrack-landing .fs-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 7px;
+  height: 90px;
+  margin-top: 12px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.fintrack-landing .fs-bars span {
+  flex: 1;
+  border-radius: 3px 3px 0 0;
+  background: var(--primary);
+}
+
+.fintrack-landing .fs-categories {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.fintrack-landing .fs-category-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--text-soft);
+  font-size: 9px;
+}
+
+.fintrack-landing .fs-category-label strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.fintrack-landing .fs-category .fs-track {
+  margin-top: 5px;
+}
+
+.fintrack-landing .fs-note {
+  margin-top: 10px;
+}
+
+.fintrack-landing .fs-note small {
+  color: var(--text-soft);
+  font-size: 9px;
+  line-height: 1.6;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+  .fintrack-landing .fs-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .fintrack-landing .fs-head {
+    margin-bottom: 32px;
+  }
+}
+
+@media (max-width: 480px) {
+  .fintrack-landing .fs-stage {
+    padding-inline: 8px;
+  }
+
+  .fintrack-landing .fs-row-name {
+    font-size: 17px;
+  }
+
+  .fintrack-landing .fs-row-summary,
+  .fintrack-landing .fs-detail p,
+  .fintrack-landing .fs-detail li {
+    font-size: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fintrack-landing .fs-phone .phone-screen {
+    animation: none;
+  }
+
+  .fintrack-landing .fs-row {
+    transition: none;
+  }
+}
+
+
+
+/* =========================================================
+   HOW FINTRACK WORKS — three-step product walkthrough
+   Uses the existing FinTrack palette and type system.
+========================================================= */
+
+.fintrack-landing .steps-section {
+  position: relative;
+  overflow: hidden;
+  padding-block: clamp(76px, 8vw, 108px);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(124, 108, 255, 0.055), transparent 54%),
+    var(--bg);
+}
+
+.fintrack-landing .how-works-heading {
+  max-width: 700px;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.fintrack-landing .how-works-heading h2 {
+  margin-top: 14px;
+  font-size: clamp(30px, 4vw, 44px);
+  line-height: 1.12;
+}
+
+.fintrack-landing .how-works-heading h2 span {
+  color: var(--primary);
+}
+
+.fintrack-landing .how-works-heading>p {
+  max-width: 570px;
+  margin: 17px auto 0;
+  color: var(--text-soft);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.fintrack-landing .how-works-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  align-items: stretch;
+  margin-top: 54px;
+}
+
+.fintrack-landing .how-step {
+  min-width: 0;
+  padding: 23px 20px 17px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(20, 21, 26, 0.92), rgba(11, 12, 15, 0.96));
+}
+
+.fintrack-landing .how-step-featured {
+  border-color: rgba(124, 108, 255, 0.38);
+  background:
+    linear-gradient(180deg, rgba(124, 108, 255, 0.075), transparent 44%),
+    var(--card);
+}
+
+.fintrack-landing .how-step-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.fintrack-landing .how-step-number {
+  color: var(--primary);
+  font-family: var(--landing-font-display);
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -1.5px;
+}
+
+.fintrack-landing .how-step-kicker {
+  color: var(--text-muted);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.15px;
+}
+
+.fintrack-landing .how-step h3 {
+  margin-top: 20px;
+  color: var(--text);
+  font-size: clamp(18px, 1.65vw, 21px);
+  line-height: 1.25;
+  letter-spacing: -0.65px;
+}
+
+.fintrack-landing .how-step>p {
+  min-height: 67px;
+  margin-top: 10px;
+  color: var(--text-soft);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.fintrack-landing .how-preview {
+  position: relative;
+  min-height: 238px;
+  margin-top: 23px;
+  padding: 16px 14px 22px;
+  overflow: hidden;
+  border: 1px solid var(--border-light);
+  border-radius: 10px;
+  background: #0b0c10;
+}
+
+.fintrack-landing .how-preview-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 13px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.055);
+}
+
+.fintrack-landing .how-preview-heading>div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.fintrack-landing .how-preview-heading small,
+.fintrack-landing .how-insight-total small {
+  color: var(--text-muted);
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.65px;
+}
+
+.fintrack-landing .how-preview-heading strong {
+  color: var(--text);
+  font-family: var(--landing-font-display);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.fintrack-landing .how-preview-menu {
+  color: var(--text-muted);
+  font-size: 13px;
+  letter-spacing: 2px;
+}
+
+.fintrack-landing .how-account-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 13px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.045);
+}
+
+.fintrack-landing .how-account-icon {
+  display: grid;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  color: var(--text-soft);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.fintrack-landing .how-account-icon.bank-icon {
+  color: #b7afff;
+  background: var(--primary-soft);
+}
+
+.fintrack-landing .how-account-icon.cash-icon {
+  color: var(--income);
+  background: rgba(112, 214, 160, 0.08);
+}
+
+.fintrack-landing .how-account-row>span:nth-child(2) {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.fintrack-landing .how-account-row strong {
+  color: var(--text-soft);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.fintrack-landing .how-account-row small {
+  color: var(--text-muted);
+  font-size: 8px;
+}
+
+.fintrack-landing .how-account-row>b {
+  color: var(--text-muted);
+  font-size: 8px;
+  font-weight: 500;
+}
+
+.fintrack-landing .how-preview-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 13px;
+  padding: 9px;
+  border: 1px dashed rgba(124, 108, 255, 0.35);
+  border-radius: 7px;
+  color: var(--text-soft);
+  font-size: 9px;
+}
+
+.fintrack-landing .how-preview-action span {
+  color: var(--primary);
+  font-size: 15px;
+}
+
+.fintrack-landing .how-period {
+  padding: 5px 7px;
+  border: 1px solid var(--border-light);
+  border-radius: 5px;
+  color: var(--text-muted);
+  font-size: 8px;
+  white-space: nowrap;
+}
+
+.fintrack-landing .how-balance-panel {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid rgba(124, 108, 255, 0.16);
+  border-radius: 8px;
+  background: linear-gradient(120deg, rgba(124, 108, 255, 0.11), rgba(124, 108, 255, 0.025));
+}
+
+.fintrack-landing .how-balance-panel>small {
+  display: block;
+  color: var(--text-muted);
+  font-size: 8px;
+}
+
+.fintrack-landing .how-balance-panel>strong {
+  display: block;
+  margin-top: 5px;
+  color: var(--text);
+  font-family: var(--landing-font-display);
+  font-size: 21px;
+  letter-spacing: -0.7px;
+}
+
+.fintrack-landing .how-balance-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 7px;
+  margin-top: 10px;
+  color: var(--text-muted);
+  font-size: 7px;
+}
+
+.fintrack-landing .how-balance-meta b {
+  color: var(--income);
+  font-size: 8px;
+  font-weight: 600;
+}
+
+.fintrack-landing .how-balance-meta b:last-child {
+  color: var(--expense);
+}
+
+.fintrack-landing .how-balance-meta i {
+  width: 1px;
+  height: 10px;
+  margin-inline: 2px;
+  background: var(--border-light);
+}
+
+.fintrack-landing .how-chart-panel {
+  margin-top: 10px;
+  padding: 10px 10px 7px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.012);
+}
+
+.fintrack-landing .how-chart-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--text-muted);
+  font-size: 8px;
+}
+
+.fintrack-landing .how-chart-heading strong {
+  color: var(--text-soft);
+  font-size: 8px;
+}
+
+.fintrack-landing .how-chart-bars {
+  height: 58px;
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  margin-top: 10px;
+  padding-inline: 3px;
+  border-bottom: 1px solid var(--border);
+  background: repeating-linear-gradient(to bottom, transparent 0, transparent 18px, rgba(255, 255, 255, 0.035) 19px);
+}
+
+.fintrack-landing .how-chart-bars i {
+  flex: 1;
+  min-width: 3px;
+  border-radius: 3px 3px 0 0;
+  background: linear-gradient(180deg, #8e82ff, rgba(124, 108, 255, 0.25));
+}
+
+.fintrack-landing .how-chart-bars i:nth-child(1) {
+  height: 35%;
+}
+
+.fintrack-landing .how-chart-bars i:nth-child(2) {
+  height: 52%;
+}
+
+.fintrack-landing .how-chart-bars i:nth-child(3) {
+  height: 43%;
+}
+
+.fintrack-landing .how-chart-bars i:nth-child(4) {
+  height: 68%;
+}
+
+.fintrack-landing .how-chart-bars i:nth-child(5) {
+  height: 55%;
+}
+
+.fintrack-landing .how-chart-bars i:nth-child(6) {
+  height: 76%;
+}
+
+.fintrack-landing .how-chart-bars i:nth-child(7) {
+  height: 61%;
+}
+
+.fintrack-landing .how-chart-bars i:nth-child(8) {
+  height: 88%;
+}
+
+.fintrack-landing .how-chart-bars i:nth-child(9) {
+  height: 70%;
+}
+
+.fintrack-landing .how-chart-bars i:nth-child(10) {
+  height: 94%;
+}
+
+.fintrack-landing .how-chart-bars i:nth-child(11) {
+  height: 79%;
+}
+
+.fintrack-landing .how-chart-bars i:nth-child(12) {
+  height: 100%;
+}
+
+.fintrack-landing .how-chart-labels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 5px;
+  color: var(--text-muted);
+  font-size: 7px;
+}
+
+.fintrack-landing .how-insight-total {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 0 12px;
+}
+
+.fintrack-landing .how-insight-total strong {
+  color: var(--text);
+  font-family: var(--landing-font-display);
+  font-size: 20px;
+  letter-spacing: -0.6px;
+}
+
+.fintrack-landing .how-insight-total>span {
+  color: var(--text-muted);
+  font-size: 8px;
+}
+
+.fintrack-landing .how-category {
+  margin-top: 10px;
+}
+
+.fintrack-landing .how-category>div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+  color: var(--text-soft);
+  font-size: 9px;
+}
+
+.fintrack-landing .how-category b {
+  color: var(--text-soft);
+  font-size: 9px;
+  font-weight: 600;
+}
+
+.fintrack-landing .how-category-track {
+  display: block;
+  height: 5px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #22232a;
+}
+
+.fintrack-landing .how-category-track i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--primary);
+}
+
+.fintrack-landing .how-category:nth-of-type(4) .how-category-track i {
+  background: var(--income);
+}
+
+.fintrack-landing .how-sample-note {
+  position: absolute;
+  right: 12px;
+  bottom: 8px;
+  color: #686b76;
+  font-size: 7px;
+}
+
+.fintrack-landing .how-works-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-top: 28px;
+  padding-top: 23px;
+  border-top: 1px solid var(--border);
+}
+
+.fintrack-landing .how-works-footer p {
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.fintrack-landing .how-works-footer .primary-button {
+  flex: 0 0 auto;
+  min-height: 43px;
+  border-radius: 7px;
+}
+
+@media (max-width: 900px) {
+  .fintrack-landing .how-works-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .fintrack-landing .how-step-featured {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  .fintrack-landing .how-step-featured .how-preview {
+    max-width: 520px;
+  }
+}
+
+@media (max-width: 600px) {
+  .fintrack-landing .steps-section {
+    padding-block: 68px;
+  }
+
+  .fintrack-landing .how-works-heading h2 {
+    font-size: 30px;
+  }
+
+  .fintrack-landing .how-works-heading h2 br {
+    display: none;
+  }
+
+  .fintrack-landing .how-works-heading>p {
+    font-size: 14px;
+  }
+
+  .fintrack-landing .how-works-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 13px;
+    margin-top: 35px;
+  }
+
+  .fintrack-landing .how-step-featured {
+    grid-column: auto;
+    grid-row: auto;
+  }
+
+  .fintrack-landing .how-step {
+    padding: 20px 17px 17px;
+  }
+
+  .fintrack-landing .how-step>p {
+    min-height: 0;
+    max-width: 420px;
+  }
+
+  .fintrack-landing .how-preview {
+    min-height: 228px;
+    max-width: none;
+  }
+
+  .fintrack-landing .how-works-footer {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .fintrack-landing .how-works-footer .primary-button {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .fintrack-landing .how-step,
+  .fintrack-landing .how-works-footer .primary-button {
+    transition: none;
+  }
+}
+
+/* Final landing-page visual polish */
+.fintrack-landing .landing-navbar {
+  border-bottom-color: rgba(255, 255, 255, 0.07);
+  background: rgba(7, 8, 10, 0.94);
+}
+
+.fintrack-landing .nav-cta { border-radius: 10px; }
+.fintrack-landing .primary-button,
+.fintrack-landing .secondary-button { border-radius: 11px; }
+.fintrack-landing .mobile-menu-toggle { border-radius: 10px; }
+.fintrack-landing .hero-badge { border-radius: 999px; }
+.fintrack-landing .pricing-card { border-radius: 18px; }
+.fintrack-landing .pricing-popular-label { border-radius: 999px; }
+.fintrack-landing .how-preview { border-radius: 12px; }
+.fintrack-landing .how-preview-action,
+.fintrack-landing .how-account-row,
+.fintrack-landing .how-balance-panel,
+.fintrack-landing .how-chart-panel,
+.fintrack-landing .how-category-track { border-radius: 8px; }
+.fintrack-landing .how-category-track i { border-radius: 8px; }
+
+.fintrack-landing .trust-section {
+  padding: 58px 0 68px;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: #090a0d;
+}
+
+.fintrack-landing .trust-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 32px;
+  margin-bottom: 28px;
+}
+
+.fintrack-landing .trust-heading h2 {
+  max-width: 610px;
+  margin: 0 0 0 auto;
+  font-family: var(--landing-font-display);
+  font-size: clamp(28px, 3.5vw, 42px);
+  line-height: 1.08;
+  letter-spacing: -2px;
+  text-align: right;
+}
+
+.fintrack-landing .trust-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.fintrack-landing .trust-card {
+  min-width: 0;
+  min-height: 196px;
+  padding: 24px;
+  border-radius: 12px;
+  border-right: 1px solid var(--border);
+  background: var(--card);
+}
+
+.fintrack-landing .trust-card:last-child {
+  border-right: 0;
+}
+
+.fintrack-landing .trust-index {
+  display: block;
+  color: var(--text-muted);
+  font-family: var(--landing-font-display);
+  font-size: 11px;
+}
+
+.fintrack-landing .trust-card h3 {
+  margin-top: 48px;
+  font-size: 17px;
+  line-height: 1.35;
+}
+
+.fintrack-landing .trust-card p {
+  margin-top: 10px;
+  color: var(--text-soft);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.fintrack-landing .ai-badge,
+.fintrack-landing .terminal-answer {
+  align-items: center;
+}
+
+.fintrack-landing .ai-badge > span,
+.fintrack-landing .terminal-answer > span {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border-light);
+  border-radius: 6px;
+  color: var(--primary);
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.fintrack-landing .footer-column span {
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+@media (max-width: 850px) {
+  .fintrack-landing .trust-heading {
+    align-items: start;
+    flex-direction: column;
+  }
+
+  .fintrack-landing .trust-heading h2 {
+    margin: 12px 0 0;
+    text-align: left;
+  }
+
+  .fintrack-landing .trust-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .fintrack-landing .trust-card {
+    min-height: 0;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .fintrack-landing .trust-card:last-child {
+    border-bottom: 0;
+  }
+
+  .fintrack-landing .trust-card h3 {
+    margin-top: 28px;
+  }
+}
+
+@media (max-width: 600px) {
+  .fintrack-landing .hero-section {
+    padding-top: 52px;
+  }
+
+  .fintrack-landing .hero-content h1 {
+    letter-spacing: -2.4px;
+  }
+
+  .fintrack-landing .hero-trust {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .fintrack-landing .hero-trust > div,
+  .fintrack-landing .hero-trust > div:first-child {
+    padding: 0;
+    border-left: 0;
+  }
+
+  .fintrack-landing .trust-section {
+    padding: 52px 0;
+  }
+
+  .fintrack-landing .trust-heading h2 {
+    font-size: 29px;
+    letter-spacing: -1.4px;
+  }
+
+  .fintrack-landing .trust-card {
+    padding: 20px;
+  }
 }
