@@ -3,6 +3,8 @@ const net = require("net");
 
 const SANDBOX_URL = "https://sandbox-api.bachs.io";
 const PRODUCTION_URL = "https://api.bachs.io";
+const SANDBOX_CHECKOUT_HOST = "sandbox-checkout.bachs.io";
+const PRODUCTION_CHECKOUT_HOST = "checkout.bachs.io";
 const PRODUCT_ENV_KEYS = Object.freeze({
   Plus: { monthly: "BACHS_PRODUCT_PLUS_MONTHLY", yearly: "BACHS_PRODUCT_PLUS_YEARLY" },
   Pro: { monthly: "BACHS_PRODUCT_PRO_MONTHLY", yearly: "BACHS_PRODUCT_PRO_YEARLY" },
@@ -24,7 +26,11 @@ function getConfig() {
     throw Object.assign(new Error("BACHS_API_KEY must match the configured Bachs environment."), { status: 503 });
   }
 
-  return { apiKey, baseUrl: parsedBaseUrl.origin };
+  return {
+    apiKey,
+    baseUrl: parsedBaseUrl.origin,
+    checkoutHostname: parsedBaseUrl.origin === SANDBOX_URL ? SANDBOX_CHECKOUT_HOST : PRODUCTION_CHECKOUT_HOST,
+  };
 }
 
 function getProductId(plan, billingInterval) {
@@ -133,15 +139,35 @@ async function createCheckoutSession({ productId, amount, email, name, reference
     },
   });
 
-  let checkoutUrl;
-  try { checkoutUrl = new URL(checkout.checkout_url); } catch {
-    throw Object.assign(new Error("Bachs returned an invalid checkout URL."), { status: 502 });
-  }
-  if (checkoutUrl.protocol !== "https:" || checkoutUrl.hostname !== "checkout.bachs.io" || !checkoutUrl.pathname.startsWith("/c/") || !checkout.checkout_id?.startsWith("chk_") || checkout.status !== "open") {
+  let observedCheckoutUrl;
+  try { observedCheckoutUrl = new URL(checkout.checkout_url); } catch {}
+  const { checkoutHostname } = getConfig();
+  const checkoutUrl = parseCheckoutUrl(checkout.checkout_url, checkoutHostname);
+  if (!checkoutUrl || !checkout.checkout_id?.startsWith("chk_") || checkout.status !== "open") {
+    console.error("Bachs checkout URL validation failed:", {
+      hasCheckoutUrl: typeof checkout.checkout_url === "string" && checkout.checkout_url.length > 0,
+      protocol: observedCheckoutUrl?.protocol || null,
+      hostname: observedCheckoutUrl?.hostname || null,
+      pathname: observedCheckoutUrl?.pathname || null,
+      responseFields: Object.keys(checkout).sort(),
+    });
     throw Object.assign(new Error("Bachs returned an invalid checkout URL."), { status: 502 });
   }
 
   return { ...checkout, checkout_url: checkoutUrl.toString(), amount };
+}
+
+function parseCheckoutUrl(value, expectedHostname) {
+  try {
+    const url = new URL(value);
+    if (url.protocol !== "https:"
+      || url.hostname !== expectedHostname
+      || url.port
+      || !/^\/c\/[^/]+$/.test(url.pathname)) return null;
+    return url;
+  } catch {
+    return null;
+  }
 }
 
 async function getCheckoutSession(checkoutId) {
@@ -154,6 +180,8 @@ async function getCheckoutSession(checkoutId) {
 module.exports = {
   SANDBOX_URL,
   PRODUCTION_URL,
+  SANDBOX_CHECKOUT_HOST,
+  PRODUCTION_CHECKOUT_HOST,
   PRODUCT_ENV_KEYS,
   getConfig,
   getProductId,
@@ -162,5 +190,6 @@ module.exports = {
   request,
   verifyProduct,
   createCheckoutSession,
+  parseCheckoutUrl,
   getCheckoutSession,
 };

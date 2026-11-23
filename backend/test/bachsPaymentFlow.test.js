@@ -134,7 +134,7 @@ test("Bachs checkout validates one-time NGN products and sends a fixed-price che
     assert.equal(Object.hasOwn(body, "pricing"), false);
     assert.equal(options.headers.Authorization, `Bearer ${process.env.BACHS_API_KEY}`);
     assert.equal(options.headers["Idempotency-Key"], paymentReference);
-    return new Response(JSON.stringify({ checkout_id: checkoutId, checkout_url: "https://checkout.bachs.io/c/example", status: "open", reference: paymentReference }), { status: 201 });
+    return new Response(JSON.stringify({ checkout_id: checkoutId, checkout_url: "https://sandbox-checkout.bachs.io/c/example", status: "open", reference: paymentReference }), { status: 201 });
   };
 
   try {
@@ -143,9 +143,31 @@ test("Bachs checkout validates one-time NGN products and sends a fixed-price che
     const checkout = await bachs.createCheckoutSession({
       ...selected, email: "user@example.com", name: "FinTrack User", reference: paymentReference, userId, plan: "Plus", billingInterval: "monthly",
     });
-    assert.equal(checkout.checkout_url, "https://checkout.bachs.io/c/example");
+    assert.equal(checkout.checkout_url, "https://sandbox-checkout.bachs.io/c/example");
     assert.equal(calls.length, 2);
   } finally { global.fetch = originalFetch; }
+});
+
+test("Bachs checkout URL validation is environment-aware", () => {
+  const sandbox = bachs.parseCheckoutUrl("https://sandbox-checkout.bachs.io/c/test-token", bachs.SANDBOX_CHECKOUT_HOST);
+  assert.equal(sandbox.hostname, "sandbox-checkout.bachs.io");
+  assert.equal(sandbox.pathname, "/c/test-token");
+
+  const live = bachs.parseCheckoutUrl("https://checkout.bachs.io/c/test-token", bachs.PRODUCTION_CHECKOUT_HOST);
+  assert.equal(live.hostname, "checkout.bachs.io");
+  assert.equal(live.pathname, "/c/test-token");
+});
+
+test("Bachs checkout URL validation rejects cross-environment, HTTP, external, invalid, and ported URLs", () => {
+  const sandbox = bachs.SANDBOX_CHECKOUT_HOST;
+  const live = bachs.PRODUCTION_CHECKOUT_HOST;
+  assert.equal(bachs.parseCheckoutUrl("https://checkout.bachs.io/c/test-token", sandbox), null);
+  assert.equal(bachs.parseCheckoutUrl("https://sandbox-checkout.bachs.io/c/test-token", live), null);
+  assert.equal(bachs.parseCheckoutUrl("http://sandbox-checkout.bachs.io/c/test-token", sandbox), null);
+  assert.equal(bachs.parseCheckoutUrl("https://example.com/c/test-token", sandbox), null);
+  assert.equal(bachs.parseCheckoutUrl("https://sandbox-checkout.bachs.io/checkout/test-token", sandbox), null);
+  assert.equal(bachs.parseCheckoutUrl("https://sandbox-checkout.bachs.io/c/", sandbox), null);
+  assert.equal(bachs.parseCheckoutUrl("https://sandbox-checkout.bachs.io:8443/c/test-token", sandbox), null);
 });
 
 test("Bachs product validation rejects recurring, mispriced, or non-NGN products", async () => {
@@ -205,7 +227,7 @@ test("authenticated checkout initialization persists the Bachs order before retu
     if (String(url).startsWith("http://127.0.0.1:")) return originalFetch(url, options);
     if (String(url).endsWith("/v1/products/prod_plusmonthly")) return new Response(JSON.stringify(makeProduct()), { status: 200 });
     assert.equal(String(url), "https://sandbox-api.bachs.io/v1/checkout-sessions");
-    return new Response(JSON.stringify({ checkout_id: checkoutId, checkout_url: "https://checkout.bachs.io/c/example", status: "open", reference: JSON.parse(options.body).reference }), { status: 201 });
+    return new Response(JSON.stringify({ checkout_id: checkoutId, checkout_url: "https://sandbox-checkout.bachs.io/c/example", status: "open", reference: JSON.parse(options.body).reference }), { status: 201 });
   };
 
   try {
@@ -217,7 +239,7 @@ test("authenticated checkout initialization persists the Bachs order before retu
       });
       assert.equal(response.status, 201);
       const result = await response.json();
-      assert.equal(result.checkoutUrl, "https://checkout.bachs.io/c/example");
+       assert.equal(result.checkoutUrl, "https://sandbox-checkout.bachs.io/c/example");
       assert.equal(result.amount, "2500.00");
       assert.equal(persisted.provider, "bachs");
       assert.equal(persisted.providerProductId, "prod_plusmonthly");
