@@ -296,6 +296,76 @@ test("authenticated verification activates a subscription only after Bachs confi
   }
 });
 
+test("verification accepts the hosted checkout URL token, API checkout ID, and payment reference only for the owning user", async () => {
+  const originalFetch = global.fetch;
+  const originalFindOne = PaymentTransaction.findOne;
+  const payment = {
+    _id: "payment-id",
+    user: userId,
+    reference: paymentReference,
+    provider: "bachs",
+    providerCheckoutId: checkoutId,
+    checkoutUrl: "https://sandbox-checkout.bachs.io/c/RYuvkP8hI_WCwRc",
+    providerProductId: "prod_plusmonthly",
+    amount: "2500.00",
+    amountKobo: 250000,
+    currency: "NGN",
+    billingInterval: "monthly",
+    plan: "Plus",
+    status: "pending",
+    entitlementAppliedAt: null,
+    save: async function () {},
+  };
+  const restore = installFulfillmentMocks(payment);
+  const identifiers = ["RYuvkP8hI_WCwRc", checkoutId, paymentReference];
+  let observedFilter;
+  PaymentTransaction.findOne = filter => {
+    if (filter.user) {
+      observedFilter = filter;
+      if (filter.user !== userId) return Promise.resolve(null);
+      const matches = filter.$or.some(condition => {
+        if (condition.reference) return condition.reference === paymentReference;
+        if (condition.providerCheckoutId) return condition.providerCheckoutId === checkoutId;
+        return condition.checkoutUrl?.$regex?.test(payment.checkoutUrl);
+      });
+      return Promise.resolve(matches ? payment : null);
+    }
+    return { lean: async () => ({ ...payment }), session: async () => payment };
+  };
+  global.fetch = async (url, options) => {
+    if (String(url).startsWith("http://127.0.0.1:")) return originalFetch(url, options);
+    assert.equal(String(url), `https://sandbox-api.bachs.io/v1/checkout-sessions/${checkoutId}`);
+    return new Response(JSON.stringify(makeCheckout()), { status: 200 });
+  };
+
+  try {
+    await withServer(async base => {
+      for (const identifier of identifiers) {
+        payment.status = "pending";
+        payment.entitlementAppliedAt = null;
+        const response = await fetch(`${base}/verify/${encodeURIComponent(identifier)}`, { method: "POST", headers: { authorization: `Bearer ${token}` } });
+        assert.equal(response.status, 200);
+        assert.equal((await response.json()).status, "success");
+      }
+      assert.equal(observedFilter.user, userId);
+      assert.equal(observedFilter.$or.length, 3);
+
+      payment.status = "pending";
+      const unknown = await fetch(`${base}/verify/unknown-token`, { method: "POST", headers: { authorization: `Bearer ${token}` } });
+      assert.equal(unknown.status, 404);
+
+      payment.status = "pending";
+      const otherUserToken = jwt.sign({ userId: "507f1f77bcf86cd799439032" }, process.env.JWT_SECRET);
+      const otherUser = await fetch(`${base}/verify/RYuvkP8hI_WCwRc`, { method: "POST", headers: { authorization: `Bearer ${otherUserToken}` } });
+      assert.equal(otherUser.status, 404);
+    });
+  } finally {
+    global.fetch = originalFetch;
+    PaymentTransaction.findOne = originalFindOne;
+    restore();
+  }
+});
+
 test("expired Bachs checkout remains pending to allow a late bank-transfer confirmation", async () => {
   const originalFetch = global.fetch;
   const originalUserFindById = User.findById;

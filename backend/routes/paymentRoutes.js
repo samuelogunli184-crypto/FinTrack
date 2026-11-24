@@ -14,6 +14,14 @@ const router = express.Router();
 const PAID_PLANS = new Set(["Plus", "Pro"]);
 const BILLING_INTERVALS = new Set(["monthly", "yearly"]);
 
+function escapeRegex(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function checkoutUrlTokenPattern(identifier) {
+  return new RegExp(`/c/${escapeRegex(identifier)}(?:[?#]|$)`);
+}
+
 function signatureIsValid(rawBody, signatureHeader, secret = process.env.BACHS_WEBHOOK_SECRET, now = Date.now()) {
   if (!Buffer.isBuffer(rawBody) || !signatureHeader || !secret) return false;
   const parts = signatureHeader.split(",").map(part => part.trim());
@@ -226,7 +234,11 @@ router.post("/verify/:reference", authMiddleware, async (req, res) => {
   try {
     const payment = await PaymentTransaction.findOne({
       user: req.user.userId,
-      $or: [{ reference: identifier }, { providerCheckoutId: identifier }],
+      $or: [
+        { reference: identifier },
+        { providerCheckoutId: identifier },
+        { checkoutUrl: { $regex: checkoutUrlTokenPattern(identifier) } },
+      ],
     });
     if (!payment) return res.status(404).json({ message: "Payment not found for this account." });
     if (payment.status === "success" && payment.entitlementAppliedAt) {
