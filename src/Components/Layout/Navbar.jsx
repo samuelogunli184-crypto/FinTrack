@@ -10,11 +10,12 @@ import {
   X,
   ChevronDown,
   Crown,
+  Menu,
 } from "lucide-react";
 import "./Navbar.css";
 import ThemeToggle from "../Theme/ThemeToggle";
 
-function Navbar({ onLogoutRequest, currentUser }) {
+function Navbar({ onLogoutRequest, currentUser, menuButtonRef, mobileNavOpen, onMenuOpen }) {
   const [showProfile, setShowProfile] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
   const notificationRef = useRef(null);
@@ -68,6 +69,9 @@ function Navbar({ onLogoutRequest, currentUser }) {
     <>
       <header className="navbar">
         <div className="navbar-left">
+          <button ref={menuButtonRef} className="mobile-menu-button" type="button" aria-label={mobileNavOpen ? "Close navigation" : "Open navigation"} aria-expanded={mobileNavOpen} aria-controls="mobile-navigation-drawer" onClick={onMenuOpen}>
+            <Menu size={21} aria-hidden="true" />
+          </button>
           <div className="navbar-search">
             <Search size={18} />
 
@@ -108,7 +112,7 @@ function Navbar({ onLogoutRequest, currentUser }) {
                     <BellOff size={19} aria-hidden="true" />
                   </span>
                   <strong>No notifications to show</strong>
-                  <p>Notification updates aren’t available yet.</p>
+                  <p>Notification updates aren't available yet.</p>
                 </div>
               </section>
             )}

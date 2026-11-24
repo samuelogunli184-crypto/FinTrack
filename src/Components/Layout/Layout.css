@@ -38,7 +38,7 @@
     width: 100%;
     min-width: 0;
     margin-left: 0;
-    padding-bottom: calc(90px + env(safe-area-inset-bottom));
+    padding-bottom: 0;
   }
 
   .page-content {
@@ -47,4 +47,13 @@
     padding: 12px;
     box-sizing: border-box;
   }
+}
+
+.mobile-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  border: 0;
+  background: rgba(4, 4, 8, 0.62);
+  cursor: pointer;
 }

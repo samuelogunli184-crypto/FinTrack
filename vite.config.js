@@ -5,6 +5,13 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   plugins: [react()],
   server: {
-    open: true
+    open: true,
+    proxy: {
+      "/api": {
+        target: "https://fintrack-api-dazb.onrender.com",
+        changeOrigin: true,
+        secure: true,
+      },
+    },
   }
 })
