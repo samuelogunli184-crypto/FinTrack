@@ -1,25 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Building2, Check, Clock3, LockKeyhole, Plus, Search, ShieldCheck, WalletCards, X } from "lucide-react";
 import "./Accounts.css";
-import GTBankLogo from "../../assets/banks/gtbank.svg";
-import ZenithLogo from "../../assets/banks/zenith.svg";
-import AccessBankLogo from "../../assets/banks/access-bank.svg";
-import FirstBankLogo from "../../assets/banks/firstbank.svg";
-import UbaLogo from "../../assets/banks/uba.svg";
-import KudaLogo from "../../assets/banks/kuda.svg";
-import OPayLogo from "../../assets/banks/opay.svg";
-import PalmPayLogo from "../../assets/banks/palmpay.svg";
-
-const BANKS = [
-  { name: "GTBank", logo: GTBankLogo },
-  { name: "Zenith Bank", logo: ZenithLogo },
-  { name: "Access Bank", logo: AccessBankLogo },
-  { name: "FirstBank", logo: FirstBankLogo },
-  { name: "UBA", logo: UbaLogo },
-  { name: "Kuda", logo: KudaLogo },
-  { name: "OPay", logo: OPayLogo },
-  { name: "PalmPay", logo: PalmPayLogo },
-];
+import { BANK_CATEGORIES, nigerianBanks } from "../../data/nigerianBanks";
 
 function BankMark({ bank }) {
   const [imageFailed, setImageFailed] = useState(false);
@@ -27,7 +9,7 @@ function BankMark({ bank }) {
 
   return (
     <span className="bank-mark">
-      {imageFailed ? (
+      {imageFailed || !bank.logo ? (
         <span className="bank-mark-fallback" aria-hidden="true">{initials}</span>
       ) : (
         <img src={bank.logo} alt={bank.name + " logo"} onError={() => setImageFailed(true)} />
@@ -40,6 +22,7 @@ function Accounts() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedBank, setSelectedBank] = useState("");
   const [query, setQuery] = useState("");
+  const [category, setCategory] = useState("All");
   const connectButtonRef = useRef(null);
   const searchRef = useRef(null);
 
@@ -47,6 +30,7 @@ function Accounts() {
     setIsModalOpen(false);
     setSelectedBank("");
     setQuery("");
+    setCategory("All");
     window.requestAnimationFrame(() => connectButtonRef.current?.focus());
   };
 
@@ -63,7 +47,12 @@ function Accounts() {
     };
   }, [isModalOpen]);
 
-  const visibleBanks = BANKS.filter(bank => bank.name.toLowerCase().includes(query.trim().toLowerCase()));
+  const normalizedQuery = query.trim().toLowerCase();
+  const visibleBanks = nigerianBanks.filter(bank => {
+    const matchesCategory = category === "All" || bank.category === category;
+    const searchableText = [bank.name, ...bank.aliases].join(" ").toLowerCase();
+    return matchesCategory && searchableText.includes(normalizedQuery);
+  });
 
   return (
     <div className="accounts-page">
@@ -108,9 +97,12 @@ function Accounts() {
               <div className="coming-soon-state"><span className="coming-soon-icon"><Check size={22} aria-hidden="true" /></span><h3>{selectedBank} linking is coming soon</h3><p>FinTrack is preparing secure bank connections. No account has been connected and no information has been shared.</p><button className="modal-secondary-btn" type="button" onClick={() => setSelectedBank("")}>Choose another bank</button></div>
             ) : (
               <>
+                <div className="bank-filters" role="group" aria-label="Filter banks by category">
+                  {BANK_CATEGORIES.map(item => <button key={item} className={category === item ? "bank-filter active" : "bank-filter"} type="button" onClick={() => setCategory(item)}>{item}</button>)}
+                </div>
                 <label className="bank-search"><Search size={17} aria-hidden="true" /><span className="sr-only">Search banks</span><input ref={searchRef} value={query} onChange={event => setQuery(event.target.value)} placeholder="Search banks (e.g. GTBank, Zenith, OPay...)" /></label>
                 <div className="bank-options" role="listbox" aria-label="Nigerian banks">
-                  {visibleBanks.length ? visibleBanks.map(bank => <button key={bank.name} className="bank-option" type="button" role="option" onClick={() => setSelectedBank(bank.name)}><BankMark bank={bank} /><span>{bank.name}</span><span className="bank-option-arrow">›</span></button>) : <p className="no-bank-results">No matching institutions found.</p>}
+                  {visibleBanks.length ? visibleBanks.map(bank => <button key={bank.id} className="bank-option" type="button" role="option" onClick={() => setSelectedBank(bank.name)}><BankMark bank={bank} /><span className="bank-option-copy"><span>{bank.name}</span><small>{bank.category}</small></span><span className="bank-option-arrow">›</span></button>) : <p className="no-bank-results">No banks found matching your search.</p>}
                 </div>
               </>
             )}
