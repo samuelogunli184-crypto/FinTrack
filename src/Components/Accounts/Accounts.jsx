@@ -1,11 +1,39 @@
 import { useEffect, useRef, useState } from "react";
 import { Building2, Check, Clock3, LockKeyhole, Plus, Search, ShieldCheck, WalletCards, X } from "lucide-react";
 import "./Accounts.css";
+import GTBankLogo from "../../assets/banks/gtbank.svg";
+import ZenithLogo from "../../assets/banks/zenith.svg";
+import AccessBankLogo from "../../assets/banks/access-bank.svg";
+import FirstBankLogo from "../../assets/banks/firstbank.svg";
+import UbaLogo from "../../assets/banks/uba.svg";
+import KudaLogo from "../../assets/banks/kuda.svg";
+import OPayLogo from "../../assets/banks/opay.svg";
+import PalmPayLogo from "../../assets/banks/palmpay.svg";
 
-const BANKS = ["GTBank", "Zenith Bank", "Access Bank", "FirstBank", "UBA", "Kuda", "OPay", "PalmPay"];
+const BANKS = [
+  { name: "GTBank", logo: GTBankLogo },
+  { name: "Zenith Bank", logo: ZenithLogo },
+  { name: "Access Bank", logo: AccessBankLogo },
+  { name: "FirstBank", logo: FirstBankLogo },
+  { name: "UBA", logo: UbaLogo },
+  { name: "Kuda", logo: KudaLogo },
+  { name: "OPay", logo: OPayLogo },
+  { name: "PalmPay", logo: PalmPayLogo },
+];
 
-function BankMark({ name }) {
-  return <span className="bank-mark" aria-hidden="true">{name.split(/\s+/).map(word => word[0]).join("").slice(0, 2)}</span>;
+function BankMark({ bank }) {
+  const [imageFailed, setImageFailed] = useState(false);
+  const initials = bank.name.split(/\s+/).map(word => word[0]).join("").slice(0, 2);
+
+  return (
+    <span className="bank-mark">
+      {imageFailed ? (
+        <span className="bank-mark-fallback" aria-hidden="true">{initials}</span>
+      ) : (
+        <img src={bank.logo} alt={bank.name + " logo"} onError={() => setImageFailed(true)} />
+      )}
+    </span>
+  );
 }
 
 function Accounts() {
@@ -35,7 +63,7 @@ function Accounts() {
     };
   }, [isModalOpen]);
 
-  const visibleBanks = BANKS.filter(bank => bank.toLowerCase().includes(query.trim().toLowerCase()));
+  const visibleBanks = BANKS.filter(bank => bank.name.toLowerCase().includes(query.trim().toLowerCase()));
 
   return (
     <div className="accounts-page">
@@ -82,7 +110,7 @@ function Accounts() {
               <>
                 <label className="bank-search"><Search size={17} aria-hidden="true" /><span className="sr-only">Search banks</span><input ref={searchRef} value={query} onChange={event => setQuery(event.target.value)} placeholder="Search banks (e.g. GTBank, Zenith, OPay...)" /></label>
                 <div className="bank-options" role="listbox" aria-label="Nigerian banks">
-                  {visibleBanks.length ? visibleBanks.map(bank => <button key={bank} className="bank-option" type="button" role="option" onClick={() => setSelectedBank(bank)}><BankMark name={bank} /><span>{bank}</span><span className="bank-option-arrow">›</span></button>) : <p className="no-bank-results">No matching institutions found.</p>}
+                  {visibleBanks.length ? visibleBanks.map(bank => <button key={bank.name} className="bank-option" type="button" role="option" onClick={() => setSelectedBank(bank.name)}><BankMark bank={bank} /><span>{bank.name}</span><span className="bank-option-arrow">›</span></button>) : <p className="no-bank-results">No matching institutions found.</p>}
                 </div>
               </>
             )}
