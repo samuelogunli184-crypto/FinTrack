@@ -12,13 +12,14 @@ const PaymentTransaction = require("../models/PaymentTransaction");
 const UserSubscription = require("../models/UserSubscription");
 
 process.env.JWT_SECRET = "admin-endpoints-test-secret";
+process.env.ADMIN_JWT_SECRET = "admin-endpoints-admin-secret";
 const router = require("../routes/adminRoutes");
 const adminId = "507f1f77bcf86cd799439011";
 const app = express();
 app.use(express.json());
 app.use("/api/admin", router);
-const adminToken = jwt.sign({ userId: adminId, scope: "admin" }, process.env.JWT_SECRET);
-const userToken = jwt.sign({ userId: adminId, scope: "user" }, process.env.JWT_SECRET);
+const adminToken = jwt.sign({ userId: adminId, scope: "admin" }, process.env.ADMIN_JWT_SECRET);
+const userToken = jwt.sign({ userId: adminId, scope: "user" }, process.env.ADMIN_JWT_SECRET);
 
 async function withServer(run, overrides = {}) {
   const original = User.findById;
@@ -61,8 +62,8 @@ async function withServer(run, overrides = {}) {
 
 test("ordinary user sessions cannot access admin profile or deletion endpoints", async () => {
   await withServer(async base => {
-    const profile = await fetch(`${base}/profile`, { method: "PUT", headers: { cookie: `admin_session=${userToken}`, "content-type": "application/json" }, body: JSON.stringify({ name: "Someone Else", email: "other@example.com" }) });
-    const deletion = await fetch(`${base}/users/507f1f77bcf86cd799439012`, { method: "DELETE", headers: { cookie: `admin_session=${userToken}` } });
+    const profile = await fetch(`${base}/profile`, { method: "PUT", headers: { origin: "http://localhost:5173", cookie: `admin_session=${userToken}`, "content-type": "application/json" }, body: JSON.stringify({ name: "Someone Else", email: "other@example.com" }) });
+    const deletion = await fetch(`${base}/users/507f1f77bcf86cd799439012`, { method: "DELETE", headers: { origin: "http://localhost:5173", cookie: `admin_session=${userToken}` } });
     const subscriptionData = await fetch(`${base}/users`, { headers: { cookie: `admin_session=${userToken}` } });
     const payments = await fetch(`${base}/payments`, { headers: { cookie: `admin_session=${userToken}` } });
     const analytics = await fetch(`${base}/analytics`, { headers: { cookie: `admin_session=${userToken}` } });
@@ -73,6 +74,17 @@ test("ordinary user sessions cannot access admin profile or deletion endpoints",
     assert.equal(payments.status, 403);
     assert.equal(analytics.status, 403);
     assert.equal(audit.status, 403);
+  });
+});
+
+test("admin state-changing requests require the trusted origin", async () => {
+  await withServer(async base => {
+    const missing = await fetch(`${base}/logout`, { method: "POST" });
+    const untrusted = await fetch(`${base}/logout`, { method: "POST", headers: { origin: "https://evil.example" } });
+    const trusted = await fetch(`${base}/logout`, { method: "POST", headers: { origin: "http://localhost:5173" } });
+    assert.equal(missing.status, 403);
+    assert.equal(untrusted.status, 403);
+    assert.equal(trusted.status, 200);
   });
 });
 
@@ -187,6 +199,7 @@ test("subscription report returns current plan totals and subscription status ro
 test("admin deletion validates IDs and prevents self-deletion", async () => {
   await withServer(async base => {
     const headers = { cookie: `admin_session=${adminToken}` };
+    headers.origin = "http://localhost:5173";
     const invalid = await fetch(`${base}/users/not-an-id`, { method: "DELETE", headers });
     const self = await fetch(`${base}/users/${adminId}`, { method: "DELETE", headers });
     assert.equal(invalid.status, 400);
@@ -199,7 +212,7 @@ test("confirmed deletion removes the user and linked records in one transaction"
   const target = { _id: targetId, role: "user", name: "Test User", email: "test@example.com" };
   const effects = [];
   await withServer(async base => {
-    const response = await fetch(`${base}/users/${targetId}`, { method: "DELETE", headers: { cookie: `admin_session=${adminToken}` } });
+    const response = await fetch(`${base}/users/${targetId}`, { method: "DELETE", headers: { origin: "http://localhost:5173", cookie: `admin_session=${adminToken}` } });
     assert.equal(response.status, 200);
     assert.match((await response.json()).message, /permanently deleted/);
     assert.deepEqual(effects.map(item => item.action), ["transactions", "activity", "user", "audit"]);
@@ -223,7 +236,7 @@ test("protected administrator accounts cannot be removed through user management
   const protectedId = "507f1f77bcf86cd799439013";
   const writes = [];
   await withServer(async base => {
-    const response = await fetch(`${base}/users/${protectedId}`, { method: "DELETE", headers: { cookie: `admin_session=${adminToken}` } });
+    const response = await fetch(`${base}/users/${protectedId}`, { method: "DELETE", headers: { origin: "http://localhost:5173", cookie: `admin_session=${adminToken}` } });
     assert.equal(response.status, 403);
     assert.deepEqual(writes, []);
   }, {
@@ -240,7 +253,8 @@ test("protected administrator accounts cannot be removed through user management
 
 test("admin profile and password endpoints reject invalid data before changing records", async () => {
   await withServer(async base => {
-    const headers = { cookie: `admin_session=${adminToken}`, "content-type": "application/json" };
+    const headers = { origin: "http://localhost:5173", cookie: `admin_session=${adminToken}`, "content-type": "application/json" };
+    headers.origin = "http://localhost:5173";
     const invalidProfile = await fetch(`${base}/profile`, { method: "PUT", headers, body: JSON.stringify({ name: "A", email: "not-an-email" }) });
     const mismatchedPassword = await fetch(`${base}/password`, { method: "PUT", headers, body: JSON.stringify({ currentPassword: "present", newPassword: "longenoughpassword", confirmPassword: "differentpassword" }) });
     assert.equal(invalidProfile.status, 400);
@@ -251,7 +265,7 @@ test("admin profile and password endpoints reject invalid data before changing r
 test("admin can update profile details and duplicate email is rejected", async () => {
   const admin = { _id: adminId, role: "admin", accountStatus: "active", name: "Old Name", email: "old@example.com", select() { return this; }, async lean() { return { _id: this._id, role: this.role, accountStatus: this.accountStatus }; }, async save() {} };
   await withServer(async base => {
-    const headers = { cookie: `admin_session=${adminToken}`, "content-type": "application/json" };
+    const headers = { origin: "http://localhost:5173", cookie: `admin_session=${adminToken}`, "content-type": "application/json" };
     const updated = await fetch(`${base}/profile`, { method: "PUT", headers, body: JSON.stringify({ name: "Updated Admin", email: "updated@example.com" }) });
     const duplicate = await fetch(`${base}/profile`, { method: "PUT", headers, body: JSON.stringify({ name: "Another Name", email: "taken@example.com" }) });
     assert.equal(updated.status, 200);
@@ -265,7 +279,7 @@ test("admin can update profile details and duplicate email is rejected", async (
 test("password change verifies the current password and stores a bcrypt hash", async () => {
   const admin = { _id: adminId, role: "admin", accountStatus: "active", name: "Admin User", email: "admin@example.com", password: bcrypt.hashSync("current-password", 4), select() { return this; }, async lean() { return { _id: this._id, role: this.role, accountStatus: this.accountStatus }; }, async save() { this.password = await bcrypt.hash(this.password, 4); } };
   await withServer(async base => {
-    const headers = { cookie: `admin_session=${adminToken}`, "content-type": "application/json" };
+    const headers = { origin: "http://localhost:5173", cookie: `admin_session=${adminToken}`, "content-type": "application/json" };
     const wrong = await fetch(`${base}/password`, { method: "PUT", headers, body: JSON.stringify({ currentPassword: "incorrect-password", newPassword: "brand-new-password", confirmPassword: "brand-new-password" }) });
     assert.equal(wrong.status, 401);
     assert.equal(await bcrypt.compare("current-password", admin.password), true);

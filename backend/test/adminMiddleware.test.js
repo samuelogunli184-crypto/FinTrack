@@ -5,6 +5,7 @@ const User = require("../models/User");
 const adminMiddleware = require("../middleware/adminMiddleware");
 
 process.env.JWT_SECRET = "admin-middleware-test-secret";
+process.env.ADMIN_JWT_SECRET = "admin-middleware-admin-secret";
 
 function invoke(cookie) {
   const req = { headers: { cookie: cookie || "" } };
@@ -20,7 +21,7 @@ test("rejects requests without an admin session", async () => {
 });
 
 test("rejects a user-scoped JWT", async () => {
-  const token = jwt.sign({ userId: "abc", scope: "user" }, process.env.JWT_SECRET);
+  const token = jwt.sign({ userId: "abc", scope: "user" }, process.env.ADMIN_JWT_SECRET);
   const { result, run } = invoke(`admin_session=${token}`);
   await run();
   assert.equal(result.statusCode, 403);
@@ -30,7 +31,7 @@ test("checks the current persisted role before allowing an admin session", async
   const original = User.findById;
   User.findById = () => ({ select: () => ({ lean: async () => ({ _id: "abc", role: "user", accountStatus: "active" }) }) });
   try {
-    const token = jwt.sign({ userId: "abc", scope: "admin" }, process.env.JWT_SECRET);
+    const token = jwt.sign({ userId: "abc", scope: "admin" }, process.env.ADMIN_JWT_SECRET);
     const { result, run } = invoke(`admin_session=${token}`);
     await run();
     assert.equal(result.statusCode, 403);
@@ -42,7 +43,7 @@ test("allows an active administrator after checking the database role", async ()
   const original = User.findById;
   User.findById = () => ({ select: () => ({ lean: async () => ({ _id: "abc", role: "admin", accountStatus: "active" }) }) });
   try {
-    const token = jwt.sign({ userId: "abc", scope: "admin" }, process.env.JWT_SECRET);
+    const token = jwt.sign({ userId: "abc", scope: "admin" }, process.env.ADMIN_JWT_SECRET);
     const { req, result, run } = invoke(`admin_session=${token}`);
     await run();
     assert.equal(result.next, true);

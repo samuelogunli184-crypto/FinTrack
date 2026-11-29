@@ -10,13 +10,28 @@ const UserSubscription = require("../models/UserSubscription");
 const PaymentTransaction = require("../models/PaymentTransaction");
 const SiteAnalyticsEvent = require("../models/SiteAnalyticsEvent");
 const adminMiddleware = require("../middleware/adminMiddleware");
+const { getAdminJwtSecret } = require("../config/authSecrets");
 
 const router = express.Router();
-const COOKIE_OPTIONS = { httpOnly: true, sameSite: "strict", secure: process.env.NODE_ENV === "production", path: "/api/admin", maxAge: 8 * 60 * 60 * 1000 };
+const isProduction = process.env.NODE_ENV === "production";
+const COOKIE_OPTIONS = { httpOnly: true, sameSite: isProduction ? "none" : "lax", secure: isProduction, path: "/api/admin", maxAge: 8 * 60 * 60 * 1000 };
+const TRUSTED_ADMIN_ORIGIN = "https://fintrackbeta.netlify.app";
 const loginAttempts = new Map();
 const DUMMY_PASSWORD_HASH = bcrypt.hashSync("not-a-real-account-password", 10);
 const CUSTOMER_ROLES = [{ role: "user" }, { role: { $exists: false } }, { role: null }];
 const ENTITLED_SUBSCRIPTION_STATUSES = ["active", "non_renewing", "attention"];
+
+function requireTrustedOrigin(req, res, next) {
+  if (!["POST", "PUT", "PATCH", "DELETE"].includes(req.method)) return next();
+  const origin = req.get("origin");
+  const allowedOrigin = process.env.NODE_ENV === "production" ? TRUSTED_ADMIN_ORIGIN : (origin === "http://localhost:5173" ? origin : TRUSTED_ADMIN_ORIGIN);
+  if (!origin || origin !== allowedOrigin) {
+    return res.status(403).json({ message: "Request origin is not trusted." });
+  }
+  next();
+}
+
+router.use(requireTrustedOrigin);
 
 function reportRange(query, fallbackDays = 30) {
   const parsedDays = query.days === undefined ? fallbackDays : Number(query.days);
@@ -64,6 +79,8 @@ function formatSubscriptionUser(user, now) {
 }
 
 router.post("/login", async (req, res) => {
+  const adminSecret = getAdminJwtSecret();
+  if (!adminSecret) return res.status(503).json({ message: "Admin authentication is not configured." });
   const now = Date.now();
   const ip = req.ip || "unknown";
   const attempts = loginAttempts.get(ip);
@@ -83,7 +100,7 @@ router.post("/login", async (req, res) => {
       return res.status(401).json({ message: "Invalid email or password." });
     }
     loginAttempts.delete(ip);
-    const token = jwt.sign({ userId: user._id.toString(), scope: "admin" }, process.env.JWT_SECRET, { expiresIn: "8h" });
+    const token = jwt.sign({ userId: user._id.toString(), scope: "admin" }, adminSecret, { expiresIn: "8h" });
     res.cookie("admin_session", token, COOKIE_OPTIONS).json({ user: { name: user.name, email: user.email } });
   } catch (error) {
     console.error("Admin login failed", error.message);

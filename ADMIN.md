@@ -14,9 +14,11 @@ This implementation adds an admin-only control center with MongoDB-backed user t
 4. Remove the two `ADMIN_BOOTSTRAP_*` variables immediately after it succeeds.
 5. Start the backend and open `/admin/login`.
 
-The bootstrap script only promotes the existing account matching the supplied email. It does not create a public admin-registration path or change a password. Keep `JWT_SECRET` private and use a long random value. Set `CLIENT_ORIGIN` to the deployed frontend origin; production deployments must use HTTPS for the secure admin cookie.
+The bootstrap script only promotes the existing account matching the supplied email. It does not create a public admin-registration path or change a password. Keep `JWT_SECRET` and the separate `ADMIN_JWT_SECRET` private, using different long random values. Configure `CLIENT_ORIGIN=https://fintrackbeta.netlify.app` and `FRONTEND_URL=https://fintrackbeta.netlify.app` in production; production deployments must use HTTPS for the secure admin cookie.
 
-Admin sessions use an eight-hour, HttpOnly, SameSite=Strict cookie. Every protected request checks both the JWT scope and current database role/status, so removing the role or suspending the account revokes access. Login attempts are limited per backend process and successful/failed admin logins are recorded without passwords or tokens.
+Admin sessions use an eight-hour, HttpOnly, Secure, SameSite=None cookie for the cross-site production frontend/backend deployment. State-changing admin requests validate their Origin against the trusted frontend origin. Every protected request checks both the JWT scope and current database role/status, so removing the role or suspending the account revokes access. Login attempts are limited per backend process and successful/failed admin logins are recorded without passwords or tokens.
+
+`ADMIN_JWT_SECRET` is required for admin login and session verification; it is never used for normal user JWTs. Rotate it to invalidate all existing admin sessions. Generate one with `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"`, set it in Render, and restart the service without printing or committing the value. Because Netlify and Render are on different sites, browsers with third-party-cookie restrictions may still block this architecture; the long-term solution is serving the frontend and API from subdomains of the same registrable custom domain.
 
 ## Current endpoints
 
