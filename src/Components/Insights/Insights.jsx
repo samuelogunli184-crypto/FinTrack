@@ -1,150 +1,56 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { apiUrl } from "../../utils/api";
-import { ArrowDownLeft, ArrowUpRight, Bot, CircleAlert, Lightbulb, LoaderCircle, RefreshCw, Send, Sparkles, WalletCards } from "lucide-react";
+import { AlertTriangle, ArrowDownRight, ArrowUpRight, Bot, CheckCircle2, ChevronDown, CircleHelp, Lightbulb, LoaderCircle, RefreshCw, Send, ShieldAlert, Sparkles, WalletCards } from "lucide-react";
 import "./Insights.css";
 
-const formatMoney = amount => {
-  const value = Number(amount) || 0;
-  const formatted = Math.abs(value).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  return `${value < 0 ? "-" : ""}\u20A6${formatted}`;
-};
-const validDate = value => {
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? null : date;
-};
+const PERIODS = [{ value: "current", label: "This month" }, { value: "previous", label: "Last month" }, { value: "quarter", label: "Last 3 months" }];
+const money = amount => `₦${Math.abs(Number(amount) || 0).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const dateOf = value => { const date = new Date(value); return Number.isNaN(date.getTime()) ? null : date; };
+const titleCase = value => String(value || "Uncategorized").replace(/\b\w/g, character => character.toUpperCase());
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
+function periodBounds(value, now) {
+  const currentStart = new Date(now.getFullYear(), now.getMonth(), 1);
+  if (value === "current") return { start: currentStart, finish: new Date(now.getFullYear(), now.getMonth() + 1, 1) };
+  if (value === "previous") return { start: new Date(now.getFullYear(), now.getMonth() - 1, 1), finish: currentStart };
+  return { start: new Date(now.getFullYear(), now.getMonth() - 2, 1), finish: new Date(now.getFullYear(), now.getMonth() + 1, 1) };
+}
+
+function summarize(items) {
+  const income = items.filter(item => item.type === "income" && Number(item.amount) >= 0).reduce((sum, item) => sum + Number(item.amount), 0);
+  const expenses = items.filter(item => item.type === "expense" && Number(item.amount) >= 0);
+  const totalExpenses = expenses.reduce((sum, item) => sum + Number(item.amount), 0);
+  const categories = [...expenses.reduce((map, item) => { const name = titleCase(item.category?.trim()); map.set(name, (map.get(name) || 0) + Number(item.amount)); return map; }, new Map())].map(([name, amount]) => ({ name, amount })).sort((a, b) => b.amount - a.amount);
+  return { income, expenses: totalExpenses, categories, count: items.length, net: income - totalExpenses };
+}
+
+function ScoreCard({ summary }) {
+  const score = summary.income > 0 ? clamp(Math.round(50 + (summary.net / summary.income) * 50), 0, 100) : null;
+  const rating = score === null ? "Not enough data" : score >= 75 ? "Good" : score >= 50 ? "Fair" : "Needs attention";
+  const explanation = score === null ? "Record income and expenses in this period to calculate a transparent score." : "This score reflects the share of recorded income left after expenses in the selected period.";
+  return <section className="insights-score-card" aria-labelledby="score-heading"><div className="insights-card-heading"><div><p className="insights-eyebrow">FINANCIAL HEALTH</p><h2 id="score-heading">Your Financial Score</h2></div><span className="insights-info" title="The score uses your recorded income and expenses only."><CircleHelp size={16} aria-label="Score information" /></span></div><div className="score-content"><div className="score-ring" style={{ "--score-angle": `${(score || 0) * 3.6}deg` }}><div><strong>{score === null ? "—" : score}</strong><span>{score === null ? "score" : "/100"}</span></div></div><div className="score-copy"><span className={`score-rating ${score === null ? "neutral" : score >= 75 ? "positive" : score >= 50 ? "warning" : "negative"}`}>{rating}</span><p>{explanation}</p></div></div></section>;
+}
+
+function SummaryCard({ label, amount, type }) { return <article className={`insights-summary-card ${type}`}><div className="summary-card-label"><span>{label}</span>{type === "income" ? <ArrowUpRight size={17} /> : <ArrowDownRight size={17} />}</div><strong>{money(amount)}</strong><small>Recorded in selected period</small></article>; }
+
+function DecisionCard({ icon: Icon, title, explanation, recommendation, tone = "positive" }) {
+  const [open, setOpen] = useState(false);
+  return <article className={`insight-detail-card ${tone}`}><button type="button" className="insight-card-toggle" aria-expanded={open} onClick={() => setOpen(value => !value)}><span className="insight-icon"><Icon size={18} /></span><span className="insight-card-title"><strong>{title}</strong><small>{explanation}</small></span><ChevronDown size={17} className={open ? "is-open" : ""} /></button>{open && <div className="insight-detail"><strong>Recommended action</strong><p>{recommendation}</p></div>}</article>;
+}
 
 function Insights() {
-  const [transactions, setTransactions] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState("");
-  const now = useMemo(() => new Date(), []);
-  const periodLabel = now.toLocaleDateString("en-NG", { month: "long", year: "numeric" });
-
-  const fetchTransactions = useCallback(async () => {
-    const token = localStorage.getItem("token");
-    if (!token) throw new Error("Your session has expired. Please sign in again.");
-    const response = await fetch(apiUrl("transactions"), { headers: { Authorization: `Bearer ${token}` } });
-    const data = await response.json();
-    if (!response.ok) throw new Error(data?.message || "Unable to load transactions.");
-    return Array.isArray(data) ? data : Array.isArray(data.transactions) ? data.transactions : [];
-  }, []);
-
-  const loadTransactions = useCallback(async () => {
-    setIsLoading(true);
-    setError("");
-    try {
-      setTransactions(await fetchTransactions());
-    } catch (loadError) {
-      setError(loadError.message || "Something went wrong while loading your transactions.");
-    } finally {
-      setIsLoading(false);
-    }
-  }, [fetchTransactions]);
-
-  useEffect(() => {
-    let active = true;
-    fetchTransactions()
-      .then(items => { if (active) setTransactions(items); })
-      .catch(loadError => { if (active) setError(loadError.message || "Something went wrong while loading your transactions."); })
-      .finally(() => { if (active) setIsLoading(false); });
-    return () => { active = false; };
-  }, [fetchTransactions]);
-
-  const summary = useMemo(() => {
-    const thisMonth = transactions.filter(item => {
-      const date = validDate(item.date);
-      return date && date.getFullYear() === now.getFullYear() && date.getMonth() === now.getMonth();
-    });
-    const expenses = thisMonth.filter(item => item.type === "expense" && Number.isFinite(Number(item.amount)) && Number(item.amount) >= 0);
-    const income = thisMonth.filter(item => item.type === "income" && Number.isFinite(Number(item.amount)) && Number(item.amount) >= 0);
-    const totalExpenses = expenses.reduce((sum, item) => sum + Number(item.amount), 0);
-    const totalIncome = income.reduce((sum, item) => sum + Number(item.amount), 0);
-    const byCategory = expenses.reduce((result, item) => {
-      const category = item.category?.trim() || "Uncategorized";
-      result.set(category, (result.get(category) || 0) + Number(item.amount));
-      return result;
-    }, new Map());
-    const categories = [...byCategory.entries()].map(([name, amount]) => ({ name, amount })).sort((a, b) => b.amount - a.amount);
-    return { count: thisMonth.length, totalExpenses, totalIncome, netCashFlow: totalIncome - totalExpenses, categories };
-  }, [transactions, now]);
-
-  const hasData = summary.count > 0;
-  const topCategory = summary.categories[0];
-  const recommendation = topCategory
-    ? `Review your ${topCategory.name.toLowerCase()} transactions. This is your largest recorded expense category for ${periodLabel}.`
-    : hasData
-      ? "Keep recording expenses to see which categories make up the most of your monthly spending."
-      : "Add a few transactions to get a useful monthly spending summary here.";
-
-  return (
-    <div className="insights-page">
-      <header className="insights-header">
-        <div>
-          <p className="page-label">FINANCIAL INTELLIGENCE</p>
-          <div className="insights-title-row"><h1>AI Insights</h1><span className="insights-ai-badge"><Sparkles size={12} aria-hidden="true" /> TRANSACTION BASED</span></div>
-          <p className="page-subtitle">Understand your spending and make smarter financial decisions.</p>
-        </div>
-        <div className="insights-period" aria-label={`Reporting period: ${periodLabel}`}>{periodLabel}</div>
-      </header>
-
-      {isLoading ? (
-        <div className="insights-state" role="status"><LoaderCircle size={20} className="insights-spinner" /> Loading your transaction insights...</div>
-      ) : error ? (
-        <div className="insights-state insights-error" role="alert"><CircleAlert size={20} /><span>{error}</span><button type="button" onClick={loadTransactions}><RefreshCw size={15} /> Try again</button></div>
-      ) : (
-        <>
-          <section className="insights-overview" aria-label={`${periodLabel} overview`}>
-            <article className="insights-metric-card"><span>Total income</span><ArrowUpRight size={18} aria-hidden="true" /><strong>{formatMoney(summary.totalIncome)}</strong><small>Recorded this month</small></article>
-            <article className="insights-metric-card"><span>Total expenses</span><ArrowDownLeft size={18} aria-hidden="true" /><strong>{formatMoney(summary.totalExpenses)}</strong><small>Recorded this month</small></article>
-            <article className={`insights-metric-card ${summary.netCashFlow < 0 ? "is-negative" : "is-positive"}`}><span>Net cash flow</span><WalletCards size={18} aria-hidden="true" /><strong>{formatMoney(summary.netCashFlow)}</strong><small>Income minus expenses</small></article>
-            <article className="insights-metric-card"><span>Top spending category</span><Sparkles size={18} aria-hidden="true" /><strong className="insights-metric-category">{topCategory?.name || "Not available"}</strong><small>{topCategory ? formatMoney(topCategory.amount) : "No expense data yet"}</small></article>
-          </section>
-
-          <div className="insights-workspace-grid">
-            <div className="insights-primary-column">
-              {!hasData ? (
-                <section className="insights-empty-state"><span className="insights-empty-icon"><WalletCards size={22} aria-hidden="true" /></span><h2>Your insights will show up here</h2><p>There are no transactions recorded for {periodLabel}. Add transactions to see spending totals and category patterns based on your own data.</p></section>
-              ) : <>
-              <section className="insights-feature-card">
-                <div className="insights-feature-top"><span className="insights-feature-icon"><Lightbulb size={19} aria-hidden="true" /></span><span className="insights-data-label">BASED ON YOUR TRANSACTIONS</span></div>
-                <h2>{topCategory ? `${topCategory.name} is your top expense category` : "No expenses recorded this month"}</h2>
-                <p>{topCategory ? `You recorded ${formatMoney(topCategory.amount)} in ${topCategory.name.toLowerCase()} expenses during ${periodLabel}.` : `You have ${summary.count} transaction${summary.count === 1 ? "" : "s"} this month, but none are categorized as expenses.`}</p>
-                {topCategory && <div className="insights-feature-amount"><strong>{formatMoney(topCategory.amount)}</strong><span>of {formatMoney(summary.totalExpenses)} total expenses</span></div>}
-                {topCategory && <div className="insights-progress" role="img" aria-label={`${Math.round((topCategory.amount / summary.totalExpenses) * 100)} percent of expenses`}><span style={{ width: `${Math.max(3, Math.min(100, (topCategory.amount / summary.totalExpenses) * 100))}%` }} /></div>}
-                <p className="insights-feature-note">This summary uses transactions available to your current plan. It does not include bank account balances.</p>
-              </section>
-
-              <section className="insights-categories-card">
-                <div className="insights-section-heading"><div><p className="insights-card-eyebrow">SPENDING BREAKDOWN</p><h2>Top categories</h2></div><WalletCards size={18} aria-hidden="true" /></div>
-                {summary.categories.length ? <ul className="insights-category-list">{summary.categories.slice(0, 4).map(item => <li key={item.name}><div className="insights-category-row"><span>{item.name}</span><strong>{formatMoney(item.amount)}</strong></div><div className="insights-category-track"><span style={{ width: `${Math.max(3, (item.amount / summary.totalExpenses) * 100)}%` }} /></div></li>)}</ul> : <p className="insights-no-expenses">No expense categories recorded this month.</p>}
-              </section>
-              </>}
-            </div>
-
-            <aside className="insights-assistant-column" aria-label="Financial assistant and recommendations">
-                <section className="ask-fintrack-card" aria-labelledby="ask-fintrack-heading">
-                  <div className="ask-fintrack-heading"><span className="ask-fintrack-icon"><Bot size={19} aria-hidden="true" /></span><div><p className="insights-card-eyebrow">PERSONAL FINANCE Q&amp;A</p><h2 id="ask-fintrack-heading">Ask FinTrack</h2></div><span className="ask-fintrack-status">Unavailable</span></div>
-                  <p className="ask-fintrack-copy">Ask questions about your spending, income, or savings. AI replies are not connected yet.</p>
-                  <div className="ask-fintrack-conversation" role="status">Your answers will appear here when FinTrack's AI service is available.</div>
-                  <form className="ask-fintrack-form" onSubmit={event => event.preventDefault()}>
-                    <label className="sr-only" htmlFor="ask-fintrack-input">Ask FinTrack a question</label>
-                    <input id="ask-fintrack-input" type="text" disabled placeholder="Ask about spending, income, or savings..." />
-                    <button type="submit" disabled aria-label="Send question"><Send size={17} aria-hidden="true" /></button>
-                  </form>
-                </section>
-
-                <section className="insights-next-step">
-                  <div className="insights-next-heading"><span className="insights-next-icon"><Lightbulb size={18} aria-hidden="true" /></span><div><p className="insights-card-eyebrow">RECOMMENDED NEXT STEPS</p><h2>Your next step</h2></div></div>
-                  <p>{recommendation}</p>
-                  {topCategory && <small>Top category this month: {formatMoney(topCategory.amount)}</small>}
-                </section>
-            </aside>
-          </div>
-
-        </>
-      )}
-    </div>
-  );
+  const [transactions, setTransactions] = useState([]); const [period, setPeriod] = useState("current"); const [isLoading, setIsLoading] = useState(true); const [error, setError] = useState(""); const now = useMemo(() => new Date(), []);
+  const loadTransactions = useCallback(async () => { const token = localStorage.getItem("token"); if (!token) throw new Error("Your session has expired. Please sign in again."); const response = await fetch(apiUrl("transactions"), { headers: { Authorization: `Bearer ${token}` } }); const data = await response.json(); if (!response.ok) throw new Error(data?.message || "Unable to load transactions."); return Array.isArray(data) ? data : Array.isArray(data.transactions) ? data.transactions : []; }, []);
+  const refresh = useCallback(() => { setIsLoading(true); setError(""); loadTransactions().then(setTransactions).catch(loadError => setError(loadError.message || "Unable to load your insights.")).finally(() => setIsLoading(false)); }, [loadTransactions]);
+  useEffect(() => { let active = true; loadTransactions().then(items => { if (active) setTransactions(items); }).catch(loadError => { if (active) setError(loadError.message || "Unable to load your insights."); }).finally(() => { if (active) setIsLoading(false); }); return () => { active = false; }; }, [loadTransactions]);
+  const selected = useMemo(() => { const bounds = periodBounds(period, now); return transactions.filter(item => { const date = dateOf(item.date); return date && date >= bounds.start && date < bounds.finish; }); }, [transactions, period, now]);
+  const summary = useMemo(() => summarize(selected), [selected]); const periodLabel = PERIODS.find(item => item.value === period)?.label || "This month"; const topCategory = summary.categories[0];
+  const risks = useMemo(() => { const result = []; if (summary.income > 0 && summary.expenses > summary.income) result.push({ title: "Expenses exceed income", explanation: `You recorded ${money(summary.expenses)} in expenses against ${money(summary.income)} of income.`, recommendation: "Review your largest expense categories and postpone non-essential spending." }); if (topCategory && summary.expenses > 0 && topCategory.amount / summary.expenses >= 0.45) result.push({ title: `${topCategory.name} is concentrated`, explanation: `${topCategory.name} represents ${Math.round(topCategory.amount / summary.expenses * 100)}% of recorded expenses.`, recommendation: `Review your ${topCategory.name.toLowerCase()} transactions for recurring or avoidable costs.` }); return result; }, [summary, topCategory]);
+  const decisions = useMemo(() => { if (!summary.count) return []; const result = []; if (topCategory) result.push({ icon: Lightbulb, title: `${topCategory.name} leads your spending`, explanation: `${money(topCategory.amount)} recorded in this category during ${periodLabel.toLowerCase()}.`, recommendation: `Review your ${topCategory.name.toLowerCase()} purchases and identify one recurring cost you can reduce.` }); if (summary.net >= 0 && summary.income > 0) result.push({ icon: CheckCircle2, title: "Your recorded cash flow is positive", explanation: `${money(summary.net)} remains after recorded expenses.`, recommendation: "Keep recording transactions consistently so this trend remains visible and actionable." }); return result; }, [summary, topCategory, periodLabel]);
+  return <div className="insights-page"><header className="insights-header"><div><p className="insights-eyebrow">FINANCIAL INTELLIGENCE</p><div className="insights-title-row"><h1>AI Insights</h1><span className="insights-ai-badge"><Sparkles size={12} /> TRANSACTION BASED</span></div><p className="insights-subtitle">Get intelligent insights about your finances and make smarter decisions.</p></div><label className="insights-period">Period<select value={period} onChange={event => setPeriod(event.target.value)} aria-label="Insights period">{PERIODS.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label></header>{isLoading ? <div className="insights-state"><LoaderCircle size={20} className="insights-spinner" /> Loading your financial insights...</div> : error ? <div className="insights-state insights-error" role="alert"><AlertTriangle size={20} /><span>{error}</span><button type="button" onClick={refresh}><RefreshCw size={15} /> Try again</button></div> : <><div className="insights-top-grid"><ScoreCard summary={summary} /><div className="insights-summary-grid"><SummaryCard label="Total Income" amount={summary.income} type="income" /><SummaryCard label="Total Expenses" amount={summary.expenses} type="expense" /></div></div><div className="insights-content-grid"><main className="insights-main-column"><InsightSection eyebrow="BASED ON YOUR ACTIVITY" title="Smart Financial Decisions" subtitle="Key insights from your financial activity." icon={Lightbulb}>{decisions.length ? <div className="insight-list">{decisions.map((item, index) => <DecisionCard key={`${item.title}-${index}`} {...item} />)}</div> : <EmptyState title="Your decisions will appear here" text={`Record transactions during ${periodLabel.toLowerCase()} to receive recommendations based on your activity.`} />}</InsightSection><InsightSection eyebrow="WATCH LIST" title="Potential Risks" subtitle="Things to watch out for." icon={ShieldAlert} risk>{risks.length ? <div className="insight-list">{risks.map((item, index) => <DecisionCard key={`${item.title}-${index}`} icon={AlertTriangle} tone="risk" {...item} />)}</div> : <EmptyState icon={CheckCircle2} title="No significant risks detected" text={summary.count ? "Your recorded activity does not currently show the risk patterns we check for." : `Record transactions during ${periodLabel.toLowerCase()} to monitor your financial risks.`} />}</InsightSection></main><aside className="insights-ai-panel"><div className="ai-panel-header"><span className="ai-panel-icon"><Bot size={19} /></span><div><p className="insights-eyebrow">FINANCIAL ASSISTANT</p><h2>Ask FinTrack AI</h2></div><span className="ai-unavailable">Unavailable</span></div><p className="ai-panel-copy">Hi! Ask me anything about your finances, and I'll help you understand your financial activity.</p><div className="ai-message assistant">AI chat is not connected yet. Your insights above are calculated locally from your recorded transactions.</div><div className="ai-suggestions"><span>Suggested questions</span>{["Am I spending too much?", "What are my top expenses?", "How can I manage my expenses better?"].map(question => <button key={question} type="button" disabled>{question}</button>)}</div><form className="ai-input" onSubmit={event => event.preventDefault()}><label className="sr-only" htmlFor="insights-ai-input">Ask FinTrack AI</label><input id="insights-ai-input" disabled placeholder="AI chat unavailable" /><button type="submit" disabled aria-label="Send question"><Send size={16} /></button></form></aside></div></>}</div>;
 }
+
+function InsightSection({ eyebrow, title, subtitle, icon: Icon, risk = false, children }) { return <section className={`insights-section ${risk ? "risks-section" : ""}`}><div className="insights-section-heading"><div><p className="insights-eyebrow">{eyebrow}</p><h2>{title}</h2><p>{subtitle}</p></div><Icon size={20} /></div>{children}</section>; }
+function EmptyState({ icon: Icon = WalletCards, title, text }) { return <div className="insights-empty"><Icon size={20} /><strong>{title}</strong><p>{text}</p></div>; }
 
 export default Insights;
