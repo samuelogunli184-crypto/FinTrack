@@ -15,7 +15,9 @@ const isProduction = process.env.NODE_ENV === "production";
 
 const allowedClientOrigins = new Set([
   "https://fintrackbeta.netlify.app",
-  ...(isProduction ? [] : [process.env.CLIENT_ORIGIN, process.env.FRONTEND_URL, "http://localhost:5173"]),
+  "http://localhost:5173",
+  process.env.CLIENT_ORIGIN,
+  process.env.FRONTEND_URL,
 ].filter(origin => origin && origin !== "*"));
 app.use(cors({
   origin: (origin, callback) => callback(null, !origin || allowedClientOrigins.has(origin)),

@@ -809,6 +809,7 @@ const FeatureShowcase = () => {
 const LandingPage = () => {
 
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+    const [businessAudience, setBusinessAudience] = useState(false);
 
     const closeMobileMenu = () => setMobileMenuOpen(false);
 
@@ -1352,7 +1353,24 @@ const LandingPage = () => {
 
                 {/* BUSINESS */}
 
-                <section className="business-section" id="business">
+                <section className="business-section audience-section" id="business">
+                    <div className="audience-switcher" role="tablist" aria-label="Choose an audience">
+                        <button type="button" role="tab" aria-selected={!businessAudience} className={!businessAudience ? "active" : ""} onClick={() => setBusinessAudience(false)}>● <span>For Individuals</span></button>
+                        <button type="button" role="tab" aria-selected={businessAudience} className={businessAudience ? "active" : ""} onClick={() => setBusinessAudience(true)}>▦ <span>For Businesses</span></button>
+                    </div>
+                    <div className="landing-container audience-grid">
+                        <div className="audience-content">
+                            <span className="section-label">{businessAudience ? "BUSINESS FINANCE" : "PERSONAL FINANCE"}</span>
+                            <h2>{businessAudience ? <>Manage your <span>business finances</span> with confidence.</> : <>Take control of your personal <span>finances</span>.</>}</h2>
+                            <p>{businessAudience ? "Track business income, expenses, and cash flow in one clear place so you can make informed financial decisions." : "Track your spending, monitor multiple accounts, and get smart insights to make better financial decisions."}</p>
+                            <div className="audience-benefits">{(businessAudience ? ["Track business income and expenses.", "Monitor business cash flow.", "Understand your business spending.", "Make informed financial decisions."] : ["Track income and expenses.", "Manage multiple accounts.", "Understand your spending habits.", "Get AI-powered insights."]).map((benefit) => <div key={benefit}><span>✓</span>{benefit}</div>)}</div>
+                            <Link className="audience-cta" to="/plans?plan=free">Start for Free <span>→</span></Link>
+                        </div>
+                        <div className={`audience-dashboard ${businessAudience ? "is-business" : ""}`} aria-label="FinTrack dashboard preview"><aside><strong><b>▥</b> FinTrack</strong>{["⌂ Dashboard", "▤ Transactions", "▥ Analytics", "▣ Accounts", "✥ AI Insights", "⚙ Settings"].map((item, i) => <div className={`preview-nav ${i === 0 ? "active" : ""}`} key={item}>{item}</div>)}</aside><div className="preview-main"><div className="preview-welcome"><div><h3>Welcome back, Samuel 👋</h3><small>Here's your financial overview for this month.</small></div><b>SO</b></div><div className="preview-stats"><div><span>↗</span><small>{businessAudience ? "Total Revenue" : "Total Income"}</small><strong>₦850,000</strong><em>↑ 12%</em></div><div><span>↓</span><small>Total Expenses</small><strong>₦420,000</strong><em>↑ 8%</em></div><div><span>▰</span><small>{businessAudience ? "Cash Flow" : "Balance"}</small><strong>₦430,000</strong></div></div><div className="preview-chart"><strong>{businessAudience ? "Cash Flow Overview" : "Spending Overview"}</strong><div className="chart-line">{[1,2,3,4,5,6,7].map((n) => <i key={n}></i>)}</div><div className="chart-days">{["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map((day) => <span key={day}>{day}</span>)}</div></div></div></div>
+                    </div>
+                </section>
+
+                <section className="business-section legacy-business-section" id="business-legacy">
 
                     <div className="landing-container business-grid">
 

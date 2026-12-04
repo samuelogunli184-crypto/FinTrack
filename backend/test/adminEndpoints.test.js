@@ -10,6 +10,8 @@ const Transaction = require("../models/Transaction");
 const ActivityEvent = require("../models/ActivityEvent");
 const PaymentTransaction = require("../models/PaymentTransaction");
 const UserSubscription = require("../models/UserSubscription");
+const AdminSession = require("../models/AdminSession");
+const { hashSessionId } = require("../config/adminSession");
 
 process.env.JWT_SECRET = "admin-endpoints-test-secret";
 process.env.ADMIN_JWT_SECRET = "admin-endpoints-admin-secret";
@@ -18,7 +20,8 @@ const adminId = "507f1f77bcf86cd799439011";
 const app = express();
 app.use(express.json());
 app.use("/api/admin", router);
-const adminToken = jwt.sign({ userId: adminId, scope: "admin" }, process.env.ADMIN_JWT_SECRET);
+const adminSessionId = "admin-test-session";
+const adminToken = jwt.sign({ userId: adminId, scope: "admin", sid: adminSessionId }, process.env.ADMIN_JWT_SECRET);
 const userToken = jwt.sign({ userId: adminId, scope: "user" }, process.env.ADMIN_JWT_SECRET);
 
 async function withServer(run, overrides = {}) {
@@ -34,6 +37,8 @@ async function withServer(run, overrides = {}) {
   const originalPaymentFind = PaymentTransaction.find;
   const originalSubscriptionAggregate = UserSubscription.aggregate;
   const originalStartSession = mongoose.startSession;
+  const originalAdminSessionFind = AdminSession.findOne;
+  const originalAdminSessionUpdate = AdminSession.updateOne;
   const admin = overrides.admin || { _id: adminId, role: "admin", accountStatus: "active", name: "Admin User", email: "admin@example.com", password: bcrypt.hashSync("current-password", 4), select() { return this; }, async lean() { return { _id: this._id, role: this.role, accountStatus: this.accountStatus }; }, async save() { this.password = await bcrypt.hash(this.password, 4); } };
   User.findById = overrides.findById || (() => admin);
   User.aggregate = overrides.aggregate || originalAggregate;
@@ -46,6 +51,8 @@ async function withServer(run, overrides = {}) {
   PaymentTransaction.countDocuments = overrides.paymentCount || originalPaymentCount;
   PaymentTransaction.find = overrides.paymentFind || originalPaymentFind;
   UserSubscription.aggregate = overrides.subscriptionAggregate || originalSubscriptionAggregate;
+  AdminSession.findOne = () => ({ lean: async () => ({ _id: "test-session", user: adminId, sessionHash: hashSessionId(adminSessionId), expiresAt: new Date(Date.now() + 7200000), revokedAt: null }) });
+  AdminSession.updateOne = async () => ({});
   if (overrides.startSession) mongoose.startSession = overrides.startSession;
   const server = app.listen(0, "127.0.0.1");
   await new Promise(resolve => server.once("listening", resolve));
@@ -56,6 +63,7 @@ async function withServer(run, overrides = {}) {
     ActivityEvent.deleteMany = originalEventsDelete; mongoose.startSession = originalStartSession;
     PaymentTransaction.aggregate = originalPaymentAggregate; PaymentTransaction.countDocuments = originalPaymentCount;
     PaymentTransaction.find = originalPaymentFind; UserSubscription.aggregate = originalSubscriptionAggregate;
+    AdminSession.findOne = originalAdminSessionFind; AdminSession.updateOne = originalAdminSessionUpdate;
     await new Promise(resolve => server.close(resolve));
   }
 }
@@ -85,6 +93,13 @@ test("admin state-changing requests require the trusted origin", async () => {
     assert.equal(missing.status, 403);
     assert.equal(untrusted.status, 403);
     assert.equal(trusted.status, 200);
+  });
+});
+
+test("admin login rejects untrusted origins before credential processing", async () => {
+  await withServer(async base => {
+    const response = await fetch(`${base}/login`, { method: "POST", headers: { origin: "https://evil.example", "content-type": "application/json" }, body: JSON.stringify({ email: "admin@example.com", password: "current-password" }) });
+    assert.equal(response.status, 403);
   });
 });
 

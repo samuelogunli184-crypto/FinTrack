@@ -11,10 +11,11 @@ const PaymentTransaction = require("../models/PaymentTransaction");
 const SiteAnalyticsEvent = require("../models/SiteAnalyticsEvent");
 const adminMiddleware = require("../middleware/adminMiddleware");
 const { getAdminJwtSecret } = require("../config/authSecrets");
+const { ADMIN_SESSION_COOKIE, ADMIN_COOKIE_OPTIONS, createAdminToken } = require("../config/adminSession");
+const AdminSession = require("../models/AdminSession");
 
 const router = express.Router();
-const isProduction = process.env.NODE_ENV === "production";
-const COOKIE_OPTIONS = { httpOnly: true, sameSite: isProduction ? "none" : "lax", secure: isProduction, path: "/api/admin", maxAge: 8 * 60 * 60 * 1000 };
+const COOKIE_OPTIONS = ADMIN_COOKIE_OPTIONS;
 const TRUSTED_ADMIN_ORIGIN = "https://fintrackbeta.netlify.app";
 const loginAttempts = new Map();
 const DUMMY_PASSWORD_HASH = bcrypt.hashSync("not-a-real-account-password", 10);
@@ -24,8 +25,8 @@ const ENTITLED_SUBSCRIPTION_STATUSES = ["active", "non_renewing", "attention"];
 function requireTrustedOrigin(req, res, next) {
   if (!["POST", "PUT", "PATCH", "DELETE"].includes(req.method)) return next();
   const origin = req.get("origin");
-  const allowedOrigin = process.env.NODE_ENV === "production" ? TRUSTED_ADMIN_ORIGIN : (origin === "http://localhost:5173" ? origin : TRUSTED_ADMIN_ORIGIN);
-  if (!origin || origin !== allowedOrigin) {
+  const allowedOrigins = new Set([TRUSTED_ADMIN_ORIGIN, "http://localhost:5173", process.env.CLIENT_ORIGIN, process.env.FRONTEND_URL].filter(Boolean));
+  if (!origin || !allowedOrigins.has(origin)) {
     return res.status(403).json({ message: "Request origin is not trusted." });
   }
   next();
@@ -100,15 +101,25 @@ router.post("/login", async (req, res) => {
       return res.status(401).json({ message: "Invalid email or password." });
     }
     loginAttempts.delete(ip);
-    const token = jwt.sign({ userId: user._id.toString(), scope: "admin" }, adminSecret, { expiresIn: "8h" });
-    res.cookie("admin_session", token, COOKIE_OPTIONS).json({ user: { name: user.name, email: user.email } });
+    const { token, sessionId } = createAdminToken(user._id);
+    await AdminSession.create({ sessionHash: require("../config/adminSession").hashSessionId(sessionId), user: user._id, expiresAt: new Date(Date.now() + require("../config/adminSession").ADMIN_SESSION_MAX_AGE) });
+    res.cookie(ADMIN_SESSION_COOKIE, token, COOKIE_OPTIONS).json({ user: { name: user.name, email: user.email } });
   } catch (error) {
     console.error("Admin login failed", error.message);
     res.status(500).json({ message: "Unable to sign in right now." });
   }
 });
 
-router.post("/logout", (_req, res) => res.clearCookie("admin_session", { ...COOKIE_OPTIONS, maxAge: undefined }).json({ message: "Signed out." }));
+router.post("/logout", async (req, res) => {
+  try {
+    const token = (req.headers.cookie || "").split(";").map(part => part.trim()).find(part => part.startsWith(`${ADMIN_SESSION_COOKIE}=`))?.slice(ADMIN_SESSION_COOKIE.length + 1);
+    if (token) {
+      const decoded = jwt.verify(token, getAdminJwtSecret());
+      if (decoded?.sid) await AdminSession.updateOne({ sessionHash: require("../config/adminSession").hashSessionId(decoded.sid), revokedAt: null }, { $set: { revokedAt: new Date(), expiresAt: new Date() } });
+    }
+    return res.clearCookie(ADMIN_SESSION_COOKIE, { ...COOKIE_OPTIONS, maxAge: undefined }).json({ message: "Signed out." });
+  } catch { return res.clearCookie(ADMIN_SESSION_COOKIE, { ...COOKIE_OPTIONS, maxAge: undefined }).json({ message: "Signed out." }); }
+});
 router.get("/session", adminMiddleware, async (req, res) => {
   const user = await User.findById(req.admin.userId).select("name email").lean();
   res.json({ user });
