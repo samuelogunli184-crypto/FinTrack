@@ -965,18 +965,11 @@ const LandingPage = () => {
 
 
 
-                            <p className="hero-description-mobile">
-                                Track income, expenses, and accounts in one clear dashboard.
-                            </p>
-
-
-
                             <div className="hero-buttons">
 
                                 <Link to="/plans?plan=free" className="primary-button">
 
-                                    <span className="hero-cta-desktop-label">Start Tracking Free</span>
-                                    <span className="hero-cta-mobile-label">Sign Up</span>
+                                    Start Tracking Free
 
                                     <span>→</span>
 
@@ -986,8 +979,7 @@ const LandingPage = () => {
 
                                 <a href="#how-it-works" className="secondary-button">
 
-                                    <span className="hero-cta-desktop-label">See how it works</span>
-                                    <span className="hero-cta-mobile-label">How it works</span>
+                                    See how it works
 
                                 </a>
 
