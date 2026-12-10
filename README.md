@@ -1,16 +1,82 @@
-# React + Vite
+# FinTrack
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A personal finance tracking application currently in development.
 
-Currently, two official plugins are available:
+Live Demo: https://fintrackbeta.netlify.app
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## About
 
-## React Compiler
+FinTrack is a full-stack fintech application I am building to help users manage their finances and better understand their financial activities.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+The project is being developed independently, covering frontend development, backend development, database management, authentication and payment integration.
 
-## Expanding the ESLint configuration
+The application is currently available for testing. Users can create accounts, log in and explore the features that have been implemented so far.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Current Features
+
+- User registration and authentication
+- Personal finance dashboard
+- Transaction management
+- Financial summaries and charts
+- Admin authentication
+- Subscription checkout integration using Bachs (sandbox mode)
+
+## Planned Features
+
+- Bank account integration through Mono
+- Automatic bank transaction synchronisation
+- AI-powered financial insights
+- Additional financial management tools
+
+## Technologies Used
+
+Frontend:
+- React
+- JavaScript
+- Vite
+- CSS
+- React Router
+
+Backend:
+- Node.js
+- Express.js
+- MongoDB
+- Mongoose
+- JWT
+- bcrypt
+
+Payment Integration:
+- Bachs (sandbox environment)
+
+## Project Status
+
+FinTrack is an ongoing solo development project and is not yet production-ready.
+
+The current version allows users to explore implemented features, but some major functionality is still under development.
+
+Bank integration and AI-powered financial insights have not yet been implemented. Payment processing is currently configured for sandbox testing and does not represent live payment processing.
+
+## Running Locally
+
+1. Clone the repository:
+
+   git clone https://github.com/samuelogunli184-crypto/FinTrack.git
+
+2. Install frontend dependencies:
+
+   npm install
+
+3. Install backend dependencies:
+
+   cd backend
+   npm install
+
+4. Configure the required backend environment variables using the provided .env.example file.
+
+5. Start the frontend and backend using their configured development commands.
+
+## Developer
+
+Samuel Ogunli
+
+GitHub: https://github.com/samuelogunli184-crypto
